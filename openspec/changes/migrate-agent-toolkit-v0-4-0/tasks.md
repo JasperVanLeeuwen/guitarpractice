@@ -48,11 +48,11 @@ pushing, archiving, or deleting anything `install` did not generate.
 
 ## 8. Verify nothing was lost
 
-- [ ] 8.1 Verify `check` exits 0 on the committed branch, also in a fresh clone (CRLF checkout)
-- [ ] 8.2 Verify both OpenSpec commands from the guide print nothing: `git diff --stat main -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target` and the matching `git status --short`
-- [ ] 8.3 Verify `CLAUDE.md` is only `@AGENTS.md` and `AGENTS.md` has no `## Migrated from CLAUDE.md`
-- [ ] 8.4 Account for every line of `git show 2c0172c:CLAUDE.md` (the pre-migration file) against the v0.4.0 fragments and the new `AGENTS.md`, and for the one line of `git show main:CLAUDE.md`; record it in a "Verification" section of `proposal.md` (answer 1)
-- [ ] 8.5 Record the decision for each inventory item and each hand-copy difference in that "Verification" section, with the outputs from 8.1–8.2
+- [x] 8.1 Verify `check` exits 0 on the committed branch, also in a fresh clone (CRLF checkout)
+- [x] 8.2 Verify both OpenSpec commands from the guide print nothing: `git diff --stat main -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target` and the matching `git status --short`
+- [x] 8.3 Verify `CLAUDE.md` is only `@AGENTS.md` and `AGENTS.md` has no `## Migrated from CLAUDE.md`
+- [x] 8.4 Account for every line of `git show 2c0172c:CLAUDE.md` (the pre-migration file) against the v0.4.0 fragments and the new `AGENTS.md`, and for the one line of `git show main:CLAUDE.md`; record it in a "Verification" section of `proposal.md` (answer 1)
+- [x] 8.5 Record the decision for each inventory item and each hand-copy difference in that "Verification" section, with the outputs from 8.1–8.2
 
 ## Workflow follow-up
 

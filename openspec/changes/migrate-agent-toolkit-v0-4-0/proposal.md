@@ -74,3 +74,81 @@ Also found, outside the inventory command:
 - Third-party dependencies, loaded from CDNs: smplr (`https://cdn.jsdelivr.net/npm/smplr/+esm`
   in `engine.js:284`, with no version) and Google Fonts (`index.html:14-16`). These matter for
   the `dependencies` fragment.
+
+## Verification (after the change)
+
+Run on branch `worktree-migrate-agent-toolkit-v0.4.0` at the upgrade commit `2762c53`, with
+agent-toolkit `v0.4.0` (`f5629f2`) at `C:\Users\jaspe\agent-toolkit-v0.4.0`.
+
+- **`check` exits 0** in the worktree and in a fresh clone of the branch, which `core.autocrlf`
+  checks out with CRLF: `check: ok: agent-toolkit v0.4.0 (f5629f2), 18 generated files and the
+  AGENTS.md block match`.
+- **The pre-push hook** is stored with mode `100755` and LF line endings (also LF in the CRLF
+  clone). Run directly with `AGENT_TOOLKIT` set, it exits 0, including with `GIT_DIR` and
+  `GIT_WORK_TREE` set as git sets them in a linked worktree. Without `AGENT_TOOLKIT`, it refuses
+  with exit 1 and says what to set. `core.hooksPath` and `AGENT_TOOLKIT` were not set on this
+  machine.
+- **`node --test`**: 45 pass, 0 fail.
+- **OpenSpec's files are unchanged.** `git diff --stat main -- ".claude/skills/openspec*"
+  ".agents/skills/openspec*" .agents/skills/.openspec-target` and the matching
+  `git status --short` both print nothing. The manifest lists no `openspec*` skill, and none of
+  the lock's 18 paths contains `openspec`.
+- **`CLAUDE.md`** is exactly `@AGENTS.md` and a newline. `AGENTS.md` has no `## Migrated from
+  CLAUDE.md`.
+- **No CI workflow file**: the commit touches no `.github/` path.
+
+### Every line of the old `CLAUDE.md`
+
+`git show main:CLAUDE.md` is one line, `@AGENTS.md`: the generated import, which `check`
+verifies. As the owner asked, here is the pre-migration file again (`git show 2c0172c:CLAUDE.md`,
+48 lines), against v0.4.0. "Fragment" means the managed block in `AGENTS.md` states it:
+
+| Line(s) | Content | Where it is now |
+| --- | --- | --- |
+| 1, 3 | `# CLAUDE.md` and "This file provides guidance to Claude Code…" | Removed (the old file's heading and intro) |
+| 2, 4, 6, 9, 11, 13, 15, 21, 23, 25 and the blank lines in 26–48 | Blank | — |
+| 5, 12, 22 | Headings `## Commands`, `## Workflow: OpenSpec + Superpowers`, `## Architecture` | `## Commands` and `## Architecture` are `AGENTS.md` sections; the Workflow heading was removed |
+| 7 | Run | `AGENTS.md` Commands, word for word |
+| 8 | Test | `AGENTS.md` Commands, word for word |
+| 10 | Pointers to `README.md`, `openspec/specs/`, `docs/architecture/` | `AGENTS.md` Architecture, with the diagram list from line 20 |
+| 14 | OpenSpec owns what, Superpowers how; these rules override the default Superpowers flow | Fragment `superpowers` ("`AGENTS.md` wins") |
+| 16 | Planning only in OpenSpec (explore → propose → apply → archive, `openspec/changes/<name>/`); no `docs/superpowers/`; no `writing-plans`; `tasks.md` is the plan | Fragments `openspec`, `workflow`, `superpowers` |
+| 16 | No `executing-plans` or `subagent-driven-development` for OpenSpec changes | Dropped by the owner (v0.3.0 change, "Owner revision"). The `superpowers` fragment offers both for carrying out `tasks.md` |
+| 17 | Brainstorming feeds the proposal | Fragment `superpowers` |
+| 18 | During apply: `test-driven-development`, `systematic-debugging`, `verification-before-completion` | Fragments `superpowers` (its table), `testing`, `workflow`; also `openspec/config.yaml` (apply guidance) |
+| 19 | Before archiving: `requesting-code-review`; `finishing-a-development-branch` | Fragments `superpowers` (table and "Finishing a branch"), `workflow`; also `openspec/config.yaml` (archive guidance) |
+| 20 | The C4 model is a living doc; which diagrams | Fragment `architecture-docs`; the diagram list is in `AGENTS.md` Architecture |
+| 20 | Read it during explore and propose; `design.md` says so with diagrams; a `tasks.md` task; checked before archiving | Dropped from `AGENTS.md` by the owner (v0.3.0 change); still in `openspec/config.yaml` (`context`, the `design` and `tasks` rules, the archive guidance) |
+| 20 | Use the `c4-architecture` skill | Fragment `architecture-docs` |
+| 20 | "vendored … from softaworks/agent-toolkit at `3027f20` (MIT)" | Dropped: the toolkit generates the skill and records that source in its `vendor/vendor.json` |
+| 20 | "Its rules live in `openspec/config.yaml`" | Dropped by the owner (v0.3.0 change); the rules are still there |
+| 24 | The live app is two files | `AGENTS.md` Architecture, word for word |
+| 24 | Update `README.md` when a feature or file is added, removed or renamed | Dropped by the owner (v0.3.0 change). No fragment states it. The new `decisions-and-changelog` fragment asks for a `CHANGELOG.md` line, not a README update |
+| 26–48 | `### engine.js` (music theory, Random mode, timing engine, chord advancement, piano playback, state), `### View (index.html)`, `### PWA` | `AGENTS.md` Architecture, identical apart from line endings |
+
+### Decisions: inventory and hand-copy differences
+
+- `CLAUDE.md`: still the generated import.
+- `AGENTS.md`: the repository's sections are kept, with two Commands edits: the four new role
+  files, and the hook. The managed block is regenerated for v0.4.0.
+- `c4-architecture` in `.claude/skills/` and `.agents/skills/`: generated, and regenerated by
+  `upgrade`.
+  - In `README.md`, `SKILL.md` and the three `references/*.md`, the one difference was the v0.3.0
+    marker line. It was rewritten to the v0.4.0 marker.
+  - `LICENSE` was identical.
+  - Nothing moved upstream, nothing went to Conventions, and nothing else was dropped.
+- `reviewer` role: regenerated, with one description line changed upstream.
+- `plan-reviewer`, `security-reviewer`: added, generated into both folders.
+- Manifest and lock:
+  - The manifest pins `v0.4.0` and equals the v0.4.0 template exactly. Every fragment
+    is kept, including `dependencies` (the app loads smplr and Google Fonts) and
+    `decisions-and-changelog` (owner's answer 2).
+  - The lock is regenerated (18 files).
+- `.claude/settings.json`: unchanged. Superpowers is still pinned at `v7.1.0`.
+- `.githooks/pre-push`, `.gitattributes`: added (owner's answer 3).
+- OpenSpec's skills and `.openspec-target`: unchanged.
+- `.mcp.json`: absent, with `mcp: []`.
+- The other tools' files: absent.
+- `.claude/settings.local.json`: personal and ignored; untouched.
+- Follow-up, not in this change: pin the smplr version in `engine.js:284` (`dependencies`,
+  "Pin and lock").
