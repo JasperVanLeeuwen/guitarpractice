@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Run: serve the repo root over HTTP (`npx serve .` or `python -m http.server`) and open `index.html`. No build step, no package manager. `file://` does not work: the page's module script imports `./engine.js`.
 - Test: `node --test` from the repo root (Node's built-in runner discovers `tests/*.test.mjs`; no dependencies). The tests cover `engine.js` only; check `index.html` changes in a browser.
 
-What the app does for the player, and the file list, are in `README.md`. Required behaviour is in `openspec/specs/`.
+What the app does for the player, and the file list, are in `README.md`. Required behaviour is in `openspec/specs/`. The structure is drawn as a C4 model in `docs/architecture/`.
 
 ## Workflow: OpenSpec + Superpowers
 
@@ -17,6 +17,7 @@ OpenSpec owns *what* gets built; Superpowers supplies execution discipline for *
 - **Brainstorming feeds the proposal.** `superpowers:brainstorming` may be used as a thinking aid, but its outcome goes into the OpenSpec proposal/design rather than a separate design doc.
 - **During `openspec-apply-change`:** use `superpowers:test-driven-development` per task where the code is testable, `superpowers:systematic-debugging` for any failure, and `superpowers:verification-before-completion` before checking off a task.
 - **Before archiving:** run `superpowers:requesting-code-review` and resolve findings; `superpowers:finishing-a-development-branch` handles merge/PR.
+- **The C4 model is a living doc.** `docs/architecture/` (Mermaid C4: context, containers, components of the practice page) describes the code as it is. Read it during `openspec-explore` and `openspec-propose`. A change that adds, removes, renames or rewires a container, component or outside service says so in `design.md` with the updated diagrams, gets a `tasks.md` task to update them, and has them checked against the code before archiving. Use the `c4-architecture` skill for any diagram work; it is vendored in `.claude/skills/` and `.agents/skills/` from [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit/tree/main/skills/c4-architecture) at `3027f20` (MIT). Its rules live in `openspec/config.yaml`.
 
 ## Architecture
 
@@ -24,7 +25,7 @@ The live app is two files: `index.html` (markup, inline `<style>`, and an inline
 
 ### engine.js
 
-Exports `NOTES`, `PROGRESSION_TYPES`, `buildProgression()` and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat`, `chord` and `pianoStatus` events and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
+Exports `NOTES`, `PROGRESSION_TYPES`, `buildProgression()` and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat` and `chord` events (the engine also emits `pianoStatus`, which the view does not use) and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
 
 **Music theory** — `NOTES` (12 chromatic notes) and `PROGRESSION_TYPES` (each step is semitone offset + chord quality + Roman numeral). `buildProgression(typeId, keyIndex)` computes chord names on the fly from intervals; nothing is hardcoded per key.
 

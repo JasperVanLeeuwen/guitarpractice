@@ -61,6 +61,7 @@ manifest.json   — PWA manifest
 icon.svg        — app icon
 tests/          — engine regression tests
 openspec/       — behaviour specs and change history (OpenSpec)
+docs/architecture/ — C4 architecture diagrams (Mermaid)
 app.js, styles.css — the old version of the app; no longer used
 ```
 
@@ -72,7 +73,7 @@ Run the tests from the repository root (Node.js 20 or newer, no packages needed)
 node --test
 ```
 
-The expected behaviour of the app is written down as specs in [`openspec/specs/`](openspec/specs/), and each change is planned in [`openspec/changes/`](openspec/changes/) before it is built. [`CLAUDE.md`](CLAUDE.md) has the architecture notes and the workflow rules used for AI-assisted changes.
+The expected behaviour of the app is written down as specs in [`openspec/specs/`](openspec/specs/), and each change is planned in [`openspec/changes/`](openspec/changes/) before it is built. The app's structure is drawn as a C4 model in [`docs/architecture/`](docs/architecture/), kept up to date with each change. [`CLAUDE.md`](CLAUDE.md) has the architecture notes and the workflow rules used for AI-assisted changes.
 
 ### Technical notes
 

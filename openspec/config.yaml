@@ -35,6 +35,18 @@ skillsScope: project
 context: |
   Planning artifacts live only in openspec/changes/<name>/. Do not create separate
   Superpowers design docs or plans (docs/superpowers/); tasks.md is the implementation plan.
+  The C4 model in docs/architecture/ (Mermaid, see its README.md) describes the app's current
+  structure and is kept in step with the code. Read it when exploring or proposing a change, and
+  use the c4-architecture skill whenever a diagram is written or updated.
+
+rules:
+  design:
+    - State whether the change adds, removes, renames or rewires a container, a component or an
+      outside service in docs/architecture/. If it does, name the diagrams that change and include
+      the updated Mermaid for each; if not, say "C4 model unchanged".
+  tasks:
+    - When design.md says the C4 model changes, add a task to update those docs/architecture/
+      diagrams, using the c4-architecture skill.
 
 operations:
   apply:
@@ -45,3 +57,5 @@ operations:
   archive:
     guidance:
       - Run superpowers:requesting-code-review and resolve findings before archiving.
+      - Check that docs/architecture/ still matches the code; if it does not, update it with the
+        c4-architecture skill before archiving.
