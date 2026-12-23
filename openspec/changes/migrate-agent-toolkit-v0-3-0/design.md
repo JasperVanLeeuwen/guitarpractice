@@ -5,8 +5,10 @@
 See `proposal.md` for the why and the inventory. The procedure is agent-toolkit's
 `docs/migrating.md` at v0.3.0. It was read from the toolkit's prepared release branch
 `remove-consumer-ci-template` (commit `dfcf76b`, local checkout
-`C:\MyData\src\coding-worktrees\remove-consumer-ci-template`), because v0.3.0 is not tagged yet
-(see Open questions).
+`C:\MyData\src\coding-worktrees\remove-consumer-ci-template`), because v0.3.0 was not tagged yet
+when the change was planned (see Open questions). v0.3.0 was released on 2026-12-23 at `6c0bf9a`;
+between `dfcf76b` and the tag, only the toolkit's own OpenSpec archive differs, so the guide,
+the fragments, the template, the adapter notes and the skill used here are the released ones.
 
 Constraints from the request, on top of the guide:
 
@@ -79,18 +81,18 @@ because a selected fragment states it.
 | "OpenSpec owns *what*… Superpowers supplies… These rules override the default Superpowers flow." | Fragment `superpowers` (`AGENTS.md` wins over a skill's defaults) |
 | Planning lives only in OpenSpec: explore → propose → apply → archive, artifacts in `openspec/changes/<name>/` | Fragments `openspec`, `workflow` |
 | No `docs/superpowers/` specs or plans; no `superpowers:writing-plans` for OpenSpec changes; `tasks.md` is the plan | Fragment `superpowers` |
-| No `superpowers:executing-plans` or `superpowers:subagent-driven-development` for OpenSpec changes | **`AGENTS.md` Conventions**: a deliberate difference. The `superpowers` fragment says to carry the plan out with `executing-plans` or `subagent-driven-development`; this repository works through `tasks.md` with `openspec-apply-change` and does not use those two skills for OpenSpec changes |
+| No `superpowers:executing-plans` or `superpowers:subagent-driven-development` for OpenSpec changes | **`AGENTS.md` Conventions**: a deliberate difference. The `superpowers` fragment says to carry the plan out with `executing-plans` or `subagent-driven-development`; this repository works through `tasks.md` with `openspec-apply-change` and does not use those two skills for OpenSpec changes (dropped by the owner after apply; see "Owner revision after apply") |
 | Brainstorming may be a thinking aid; its outcome goes into the proposal or design | Fragment `superpowers` |
 | During apply: `test-driven-development` per testable task, `systematic-debugging` for any failure, `verification-before-completion` before ticking a task | Fragments `superpowers`, `testing`, `workflow` |
 | Before archiving: `requesting-code-review` and resolve findings; `finishing-a-development-branch` for merge or PR | Fragments `superpowers`, `workflow`, `git` |
 | The C4 model in `docs/architecture/` (Mermaid: context, containers, components of the practice page) describes the code as it is | Fragment `architecture-docs`; which diagrams exist goes to `AGENTS.md` Architecture |
-| Read `docs/architecture/` during `openspec-explore` and `openspec-propose` | `AGENTS.md` Conventions (no fragment says when to read it) |
-| A change that adds, removes, renames or rewires a container, component or outside service says so in `design.md` with the updated diagrams, gets a `tasks.md` task to update them, and has them checked against the code before archiving | `AGENTS.md` Conventions, as the difference from `architecture-docs`, which only says "in the same change". These rules are enforced in `openspec/config.yaml`, and the Conventions entry says so |
+| Read `docs/architecture/` during `openspec-explore` and `openspec-propose` | `AGENTS.md` Conventions (no fragment says when to read it) (dropped by the owner after apply; see "Owner revision after apply"); still set in `openspec/config.yaml` |
+| A change that adds, removes, renames or rewires a container, component or outside service says so in `design.md` with the updated diagrams, gets a `tasks.md` task to update them, and has them checked against the code before archiving | `AGENTS.md` Conventions, as the difference from `architecture-docs`, which only says "in the same change". These rules are enforced in `openspec/config.yaml`, and the Conventions entry says so (dropped by the owner after apply; see "Owner revision after apply"); still set in `openspec/config.yaml` |
 | Use the `c4-architecture` skill for any diagram work | Fragment `architecture-docs` |
 | The skill is vendored from softaworks/agent-toolkit at `3027f20` (MIT) | Deleted: no longer true of this repo. The toolkit generates the skill and records the provenance in its `vendor/vendor.json` |
-| "Its rules live in `openspec/config.yaml`" | `AGENTS.md` Conventions (with the C4 entry above) |
+| "Its rules live in `openspec/config.yaml`" | `AGENTS.md` Conventions (with the C4 entry above) (dropped by the owner after apply; see "Owner revision after apply") |
 | Architecture: the live app is `index.html` plus `engine.js` | `AGENTS.md` Architecture |
-| When a change adds, removes or renames a user-visible feature or a file, update `README.md` too | `AGENTS.md` Conventions |
+| When a change adds, removes or renames a user-visible feature or a file, update `README.md` too | `AGENTS.md` Conventions (dropped by the owner after apply; see "Owner revision after apply") |
 | Architecture subsections `engine.js` (music theory, Random mode, timing engine, chord advancement, piano playback, state), View (`index.html`) and PWA | `AGENTS.md` Architecture, as they are |
 
 ### `check` before merging
@@ -102,7 +104,8 @@ new tool in every clone. If it is wanted, it is a later change.
 ### README and C4 model
 
 `README.md` line 83 says `CLAUDE.md` holds the architecture notes and workflow rules. It is
-changed to point at `AGENTS.md`, under the repository rule above. `docs/architecture/README.md`
+changed to point at `AGENTS.md`, under the README rule of the old `CLAUDE.md` (that rule was later
+dropped by the owner; see "Owner revision after apply"). `docs/architecture/README.md`
 points at `.claude/skills/c4-architecture/`, which still exists (now generated), so it stays.
 
 C4 model unchanged. The agent setup is not a container, component or outside service of the
@@ -115,7 +118,9 @@ practice app, and nothing in `docs/architecture/` names it.
 - [Git rules move worktrees] → The `git` fragment says worktrees go outside the repository folder.
   A Conventions entry keeps `.claude/worktrees/` (answer 2).
 - [Superpowers loads twice] → Only if someone still has another copy enabled. The owner has
-  disabled theirs; the Conventions entry next to the settings says to remove other copies.
+  disabled theirs. Since the owner's revision, `AGENTS.md` has no note about this; anyone who adds
+  the toolkit's full Claude settings snippet would also enable `team-workflow@agent-toolkit` and
+  load the toolkit's skills twice. The reason is recorded in answer 3.
 - [A Superpowers rule is lost because its fragment wording differs] → The table above is checked
   line by line against `git show main:CLAUDE.md` in the "Verify nothing was lost" tasks.
 - [A hand edit to a generated file lands later] → `check` before every merge, written under
@@ -124,7 +129,8 @@ practice app, and nothing in `docs/architecture/` names it.
 ## Migration Plan
 
 The guide's sections, as in `tasks.md`. Roll back before merging: abandon the branch and remove
-the worktree. After merging: revert the merge commit, which restores the old `CLAUDE.md` and the
+the worktree. After merging: revert the merge commit (or, if the branch was squash-merged or
+fast-forwarded, revert the squashed commit or the branch's commits), which restores the old `CLAUDE.md` and the
 hand copies and removes the manifest, the lock and the generated files.
 
 ### Answers to the open questions (owner, 2026-12-23)

@@ -36,6 +36,7 @@ and do not run `openspec update`. Anything not covered by the guide or the reque
 - [x] 4.5 Add `.claude/settings.json` with only the Superpowers entries from `<toolkit>/adapters/claude/settings.json` (answer 3): the `superpowers-dev` marketplace (`obra/superpowers`, ref `v7.1.0`) and `"superpowers@superpowers-dev": true`, without the `agent-toolkit` marketplace or `team-workflow@agent-toolkit`. Add a line to `AGENTS.md` Conventions that it enables the pinned Superpowers plugin, each person installs it once, and a copy from another marketplace must be disabled first. Verify the file parses as JSON (`python -c "import json; json.load(open('.claude/settings.json'))"`) and its values match the toolkit's snippet
 - [x] 4.6 Change the `CLAUDE.md` pointer on line 83 of `README.md` to `AGENTS.md`; verify `grep -n "CLAUDE.md" README.md` prints nothing
 - [x] 4.7 Verify the managed block was not hand-edited: `python <toolkit>/agent-toolkit.py check` still exits 0 after 4.2–4.6
+- [x] 4.8 At the owner's request after apply, remove four `AGENTS.md` Conventions entries (the `README.md` rule, the `executing-plans`/`subagent-driven-development` ban, the stricter C4 rules, and the Superpowers notes from 4.5) and record it in `design.md` ("Owner revision after apply"); verify Conventions keeps only the worktree rule and `check` exits 0
 
 ## 5. Leave OpenSpec alone
 
@@ -66,4 +67,5 @@ and do not run `openspec update`. Anything not covered by the guide or the reque
 - Archive the change on the branch with `openspec-archive-change` (no spec deltas: `skip_specs`).
 - Merge or open a PR with `superpowers:finishing-a-development-branch`, only when the owner asks.
 - Roll back, if needed: before merging, abandon the branch and remove the worktree; after
-  merging, revert the merge commit.
+  merging, revert the merge commit (or the squashed commit, or the branch's commits, if it was
+  squash-merged or fast-forwarded).
