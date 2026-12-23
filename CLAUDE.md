@@ -2,17 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Running the app
+## Commands
 
-No build step, no package manager. Open `index.html` directly in a browser, or serve it with any static file server:
+- Run: serve the repo root over HTTP (`npx serve .` or `python -m http.server`) and open `index.html`. No build step, no package manager. `file://` does not work: the page's module script imports `./engine.js`.
+- Test: `node --test` from the repo root (Node's built-in runner discovers `tests/*.test.mjs`; no dependencies). The tests cover `engine.js` only; check `index.html` changes in a browser.
 
-```
-npx serve .
-# or
-python -m http.server
-```
-
-Because `app.js` uses `type="module"` (for the smplr import), it must be served over HTTP — `file://` will hit CORS errors in most browsers.
+What the app does for the player, and the file list, are in `README.md`. Required behaviour is in `openspec/specs/`.
 
 ## Workflow: OpenSpec + Superpowers
 
@@ -25,20 +20,26 @@ OpenSpec owns *what* gets built; Superpowers supplies execution discipline for *
 
 ## Architecture
 
-Everything lives in three files: `index.html` (structure), `styles.css` (design + animations), `app.js` (all logic).
+The live app is two files: `index.html` (markup, inline `<style>`, and an inline module script that is the view layer) and `engine.js` (all music theory, timing and audio). `app.js` and `styles.css` are the old version: nothing loads them and `sw.js` does not cache them, so don't edit them for app changes. When a change adds, removes or renames a user-visible feature or a file, update `README.md` too.
 
-### app.js layers
+### engine.js
 
-**Music theory** — `NOTES` array (12 chromatic notes) and `PROGRESSION_TYPES` (array of progressions, each defined as semitone offsets + chord quality + Roman numeral). `buildProgression(typeId, keyIndex)` computes concrete chord names on the fly from intervals; nothing is hardcoded per key.
+Exports `NOTES`, `PROGRESSION_TYPES`, `buildProgression()` and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat`, `chord` and `pianoStatus` events and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
 
-**Timing engine** — Web Audio API lookahead scheduler: `setInterval` fires every 25 ms, the `scheduler()` function looks 100 ms ahead and queues beats into the AudioContext timeline. `scheduleClick()` places oscillator nodes at exact `AudioContext.currentTime` offsets. Visual updates (`onBeatVisual`) fire via `setTimeout` calculated from the same beat time, keeping audio and UI in sync without blocking the main thread.
+**Music theory** — `NOTES` (12 chromatic notes) and `PROGRESSION_TYPES` (each step is semitone offset + chord quality + Roman numeral). `buildProgression(typeId, keyIndex)` computes chord names on the fly from intervals; nothing is hardcoded per key.
 
-**Chord advancement** — `onBeatVisual` → `transitionToNextChord` → `advanceChord`. Chord changes happen on beat 0 of every Nth measure (`measuresPerChord`). `measureCount` tracks how many downbeats have elapsed since the last chord change.
+**Timing engine** — Web Audio lookahead scheduler: `setInterval` fires every 25 ms and `_scheduler()` looks 100 ms ahead. `_scheduleClick()` places metronome oscillators at exact `AudioContext` times; `_onBeatVisual()` is queued with `setTimeout` for the same beat time. Each queued beat carries the run id (`_runId`, changed by `start()` and `stop()`) and is dropped if the run has ended, so Stop takes effect immediately.
 
-**Piano playback** — `SplendidGrandPiano` from [smplr](https://github.com/danigb/smplr) imported as an ES module from jsDelivr CDN. `initPiano()` is called lazily on first use (when the Piano button is toggled or Start is pressed with piano enabled). `playChord()` parses the chord name string (root + quality suffix), maps quality to semitone intervals via `CHORD_INTERVALS`, computes MIDI note numbers from C3 (MIDI 48) as base, and calls `piano.start()` with a duration equal to the current measures-per-chord window.
+**Chord advancement** — `_onBeatVisual` → `_transitionToNextChord` → `_advanceChord`. Chord changes happen on beat 0 of every Nth measure (`measuresPerChord`); `measureCount` counts downbeats. `peekUpcoming()` returns the chord `_advanceChord()` will move to next; keep the two in sync.
 
-**State** — single `state` object (bpm, time sig, measuresPerChord, progression/key selection, running flags). No framework; DOM is updated imperatively. Progression/key changes while running take effect on the next downbeat by resetting `currentChordIndex = -1` and `measureCount = 0`.
+**Piano playback** — `SplendidGrandPiano` from [smplr](https://github.com/danigb/smplr), loaded with a dynamic `import()` from jsDelivr by `_initPiano()` on first use (Piano toggled on, or Play with piano on). `_playChord()` parses the chord name (root + quality suffix), maps the quality to intervals via `CHORD_INTERVALS`, builds MIDI notes from C3 (MIDI 48) and calls `piano.start()` with a duration of one chord window.
+
+**State** — single `state` object (bpm, time signature, measuresPerChord, progression/key selection, toggles, `isRunning`). A progression/key change while running takes effect at the next chord change by resetting `currentChordIndex = -1` and `measureCount = 0`.
+
+### View (index.html)
+
+No framework; the DOM is updated imperatively from engine events. A chord change (`transition: true`) runs a 180 ms swap animation before the new chord and the upcoming chord are written; `swapPending` holds back upcoming-chord renders during it, and `swapRun` cancels a swap interrupted by Stop.
 
 ### PWA
 
-`sw.js` uses install-time precaching (cache-first for local assets, network fallback for everything else). The smplr CDN and its sample audio files are fetched from the network and not cached by the service worker.
+`sw.js` uses install-time precaching of `ASSETS` (cache-first, network fallback for everything else). Bump `CACHE` whenever `index.html` or `engine.js` changes, or installed PWAs keep the old files. The smplr CDN and its sample audio files are fetched from the network and not cached by the service worker.

@@ -2,39 +2,41 @@
 
 > This project is completely vibe-coded.
 
-A progressive web app for practicing guitar chord changes. Select a progression and key, set a tempo, and a new chord is shown at the start of each measure.
+A progressive web app for practising guitar chord changes. Pick a progression and a key, set a tempo, and the app shows the chord to play now and the one coming next, changing on the downbeat. It can click along and play each chord on a piano.
 
-## Usage
+## Running it
 
-Open `index.html` directly in any modern browser — no server or build step required. On mobile, use "Add to Home Screen" to install as a standalone app (works offline).
-
-## Files
+There is no build step and nothing to install. Serve the folder with any static file server and open the page over HTTP:
 
 ```
-index.html      — markup and structure
-styles.css      — visual design and animations
-app.js          — timing engine, music theory, UI logic
-manifest.json   — PWA manifest
-sw.js           — service worker (offline caching)
-icon.svg        — app icon
+npx serve .
+# or
+python -m http.server
 ```
+
+Opening `index.html` straight from disk (`file://`) does not work: the page loads its engine as a JavaScript module, which browsers block from local files.
+
+On a phone, use "Add to Home Screen" to install it as a standalone app. The app itself then works offline; the piano sound and the fonts are downloaded from the internet and need a connection.
 
 ## Features
 
-### Playback
-- **BPM control** — slider and numeric input, range 40–200; adjustable while running
-- **Time signature** — 4/4 or 3/4
-- **Measures per chord** — 1, 2, or 4 measures per chord change (default 2)
-- **Beat indicator** — one dot per beat; current beat highlighted, downbeat flashes white
-- **Metronome click** — optional audio click (toggle with the **Click** button); downbeat accented at 1000 Hz, other beats at 750 Hz; scheduled via AudioContext for sample-accurate timing
+### Playing
+- **Tempo** — 40–200 BPM, typed into the tempo card; the dial's needle shows the current tempo. Can be changed while playing.
+- **Time** — 4/4 or 3/4.
+- **Bars / chord** — the chord changes every 1, 2 or 4 bars (default 2).
+- **Pulse** — one dot per beat; the downbeat is marked in red.
+- **Click** — optional metronome click, accented on the downbeat.
+- **Piano** — optional: plays each chord on a sampled grand piano, held until the next change. The samples load the first time the piano is switched on.
+- **Play / Stop** — Stop ends the practice at once: no further chord is played or shown.
 
-### Chord Display
-- Large centered chord name with smooth fade/slide transition each measure
-- Progression name and key shown below (e.g. `ii–V–I · C`)
-- Position dots indicating which chord in the progression is active
+### Chord display
+- The current chord, large, with a short animation at each change.
+- The **next** chord beside it, smaller, so you can get ready for the change. Before you press Play it shows the first chord of the selected progression.
+- **Show** — chord names (Dm7, G7, …) or Roman numeral degrees (ii, V, …).
+- The progression written out as a staff of bars, with the current bar highlighted and a bar counter.
 
-### Progression Selection
-- **10 progression types:**
+### Progressions
+- **10 forms:**
   - `ii–V–I` — jazz (e.g. Dm7 – G7 – Cmaj7)
   - `ii–V–I–VI` — jazz turnaround with secondary dominant
   - `I–IV–V` — blues / rock
@@ -45,18 +47,35 @@ icon.svg        — app icon
   - `i–iv–V` — natural minor
   - `i–VII–VI–V` — Andalusian cadence (descending)
   - `i–VI–III–VII` — natural minor cycle
-- **All 12 keys** — C C# D Eb E F F# G Ab A Bb B; chord names computed from intervals
-- Click any **Type** or **Key** button to switch immediately (takes effect on next downbeat while running)
-- **Random** button picks a random type and key
+- **All 12 keys** — C C# D Eb E F F# G Ab A Bb B. Chord names are worked out from intervals, so every form works in every key.
+- Changing the form or key while playing takes effect at the next chord change; the next-chord display updates straight away.
+- **Roll the dice** picks a random form and key.
 
-## Technical Notes
+## Files
 
-**Timing:** Web Audio API `AudioContext.currentTime` with a lookahead scheduler (25 ms tick, 100 ms lookahead). Visual updates use `setTimeout` offset from the scheduled beat time. BPM changes take effect immediately — no restart needed.
+```
+index.html      — the page: markup, styles and the screen logic
+engine.js       — the practice engine: music theory, timing, metronome and piano
+sw.js           — service worker (offline caching)
+manifest.json   — PWA manifest
+icon.svg        — app icon
+tests/          — engine regression tests
+openspec/       — behaviour specs and change history (OpenSpec)
+app.js, styles.css — the old version of the app; no longer used
+```
 
-**Metronome audio:** Oscillator nodes with exponential gain decay (40 ms), scheduled at exact beat times in the AudioContext timeline.
+## Development
 
-**Music theory:** Chord names are generated from semitone intervals applied to the selected root — no hardcoded chord lists per key.
+Run the tests from the repository root (Node.js 20 or newer, no packages needed):
 
-**PWA:** Service worker caches all app assets for offline use. Manifest enables "Add to Home Screen" on Android and iOS.
+```
+node --test
+```
 
-**Responsive:** Mobile-first layout using `100dvh`, `env(safe-area-inset-*)` for notched phones, and touch targets ≥ 34 px. Header wraps to two rows on narrow screens.
+The expected behaviour of the app is written down as specs in [`openspec/specs/`](openspec/specs/), and each change is planned in [`openspec/changes/`](openspec/changes/) before it is built. [`CLAUDE.md`](CLAUDE.md) has the architecture notes and the workflow rules used for AI-assisted changes.
+
+### Technical notes
+
+- **Timing:** a Web Audio lookahead scheduler (25 ms tick, 100 ms lookahead) places metronome clicks at exact `AudioContext` times; screen updates are timed from the same beat times.
+- **Piano:** [smplr](https://github.com/danigb/smplr)'s `SplendidGrandPiano`, loaded from the jsDelivr CDN on first use.
+- **Responsive:** works from phone to desktop, using `100dvh` and `env(safe-area-inset-*)` for notched phones.
