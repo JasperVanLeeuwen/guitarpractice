@@ -53,12 +53,12 @@ and do not run `openspec update`. Anything not covered by the guide or the reque
 
 ## 8. Verify nothing was lost
 
-- [ ] 8.1 Verify `check` exits 0 on the committed branch
-- [ ] 8.2 Verify OpenSpec's files are unchanged: `git diff --stat main -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target` and the matching `git status --short` both print nothing
-- [ ] 8.3 Verify `CLAUDE.md` is only `@AGENTS.md` and `AGENTS.md` has no `## Migrated from CLAUDE.md`
-- [ ] 8.4 Go through `git show main:CLAUDE.md` line by line; verify each rule is stated by a selected fragment (per the guide's table) or found in the new `AGENTS.md`, and record the result in a "Verification" section of `proposal.md`
-- [ ] 8.5 Verify each inventory item in `proposal.md` is generated, kept as the repository's own, or deliberately dropped, and record the result with 8.1–8.4 in that "Verification" section
-- [ ] 8.6 Check that `docs/architecture/` still matches the code (C4 model unchanged, `docs/architecture/README.md` still points at an existing `.claude/skills/c4-architecture/`)
+- [x] 8.1 Verify `check` exits 0 on the committed branch
+- [x] 8.2 Verify OpenSpec's files are unchanged: `git diff --stat main -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target` and the matching `git status --short` both print nothing
+- [x] 8.3 Verify `CLAUDE.md` is only `@AGENTS.md` and `AGENTS.md` has no `## Migrated from CLAUDE.md`
+- [x] 8.4 Go through `git show main:CLAUDE.md` line by line; verify each rule is stated by a selected fragment (per the guide's table) or found in the new `AGENTS.md`, and record the result in a "Verification" section of `proposal.md`
+- [x] 8.5 Verify each inventory item in `proposal.md` is generated, kept as the repository's own, or deliberately dropped, and record the result with 8.1–8.4 in that "Verification" section
+- [x] 8.6 Check that `docs/architecture/` still matches the code (C4 model unchanged, `docs/architecture/README.md` still points at an existing `.claude/skills/c4-architecture/`)
 
 ## Workflow follow-up
 
