@@ -39,12 +39,13 @@ None. This changes how agents are instructed, not what the app does (`skip_specs
 ## Impact
 
 - Files: `.agents/toolkit.json`, `.agents/toolkit.lock.json`, `AGENTS.md`, the generated skill
-  and role files, new `plan-reviewer` and `security-reviewer` role files.
+  and role files, new `plan-reviewer` and `security-reviewer` role files, new `.githooks/pre-push`
+  and `.gitattributes`.
 - Dependency: agent-toolkit v0.4.0, cloned outside the repository at
   `C:\Users\jaspe\agent-toolkit-v0.4.0` for `upgrade` and `check`.
 - Open questions: answered by the owner (`design.md`, "Answers to the open questions").
-- Each person who pushes sets `core.hooksPath` and `AGENT_TOOLKIT` once, or the hook refuses
-  their pushes.
+- The hook runs only for people who set `core.hooksPath`; once it is set, the hook refuses
+  pushes until `AGENT_TOOLKIT` is set too.
 
 ## Inventory (before the change)
 
