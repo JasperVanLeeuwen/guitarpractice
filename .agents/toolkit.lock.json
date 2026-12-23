@@ -1,0 +1,46 @@
+{
+  "agentsMd": "sha256:c8da605fff892a72390b1545c690b4972daeb5988b961241a0a76ac5a1fb9328",
+  "commit": "6c0bf9a9757ed1e70d0052b3dab924235671b61a",
+  "files": {
+    ".agents/roles/reviewer.md": "sha256:3dbada6b0e3a1dc44793f48c0a68931b8d8080c91c6ca75fa8b0082a32d4f166",
+    ".agents/skills/c4-architecture/LICENSE": "sha256:4b4447da5344f8b2d3a8a19ba8366d1ac7a24d9ab4690bd04576dc772ddf8321",
+    ".agents/skills/c4-architecture/README.md": "sha256:c23a3bdc5c7900ff6faee4785cb043a85e4133a04046bf2387d827b9d5159c61",
+    ".agents/skills/c4-architecture/SKILL.md": "sha256:9740104d8e76be220e63b75e5710162805b9248348cb9cb1c4a8a0623a3616ed",
+    ".agents/skills/c4-architecture/references/advanced-patterns.md": "sha256:abd2a3238ab4984596815a36ebdcf1ae5e2ab46ed7b57174d0a3a46c16557985",
+    ".agents/skills/c4-architecture/references/c4-syntax.md": "sha256:c38ab18e2c67a8e0eb9fac18e1c3ff4597422cff8008b44aff50098646946630",
+    ".agents/skills/c4-architecture/references/common-mistakes.md": "sha256:3f42d85b8c2c92d540e9d433de8cbba29ff7e08d6a57b5c4cd84d6edd841ff41",
+    ".claude/agents/reviewer.md": "sha256:3dbada6b0e3a1dc44793f48c0a68931b8d8080c91c6ca75fa8b0082a32d4f166",
+    ".claude/skills/c4-architecture/LICENSE": "sha256:4b4447da5344f8b2d3a8a19ba8366d1ac7a24d9ab4690bd04576dc772ddf8321",
+    ".claude/skills/c4-architecture/README.md": "sha256:c23a3bdc5c7900ff6faee4785cb043a85e4133a04046bf2387d827b9d5159c61",
+    ".claude/skills/c4-architecture/SKILL.md": "sha256:9740104d8e76be220e63b75e5710162805b9248348cb9cb1c4a8a0623a3616ed",
+    ".claude/skills/c4-architecture/references/advanced-patterns.md": "sha256:abd2a3238ab4984596815a36ebdcf1ae5e2ab46ed7b57174d0a3a46c16557985",
+    ".claude/skills/c4-architecture/references/c4-syntax.md": "sha256:c38ab18e2c67a8e0eb9fac18e1c3ff4597422cff8008b44aff50098646946630",
+    ".claude/skills/c4-architecture/references/common-mistakes.md": "sha256:3f42d85b8c2c92d540e9d433de8cbba29ff7e08d6a57b5c4cd84d6edd841ff41"
+  },
+  "generatedBy": "agent-toolkit: do not edit; run install",
+  "lockVersion": 1,
+  "ref": "v0.3.0",
+  "selected": {
+    "instructions": [
+      "core",
+      "workflow",
+      "testing",
+      "git",
+      "architecture-docs",
+      "openspec",
+      "superpowers"
+    ],
+    "mcp": [],
+    "roles": [
+      "reviewer"
+    ],
+    "skills": [
+      "c4-architecture"
+    ],
+    "targets": [
+      "agents",
+      "claude"
+    ]
+  },
+  "source": "https://github.com/JasperVanLeeuwen/coding.git"
+}

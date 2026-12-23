@@ -80,7 +80,7 @@ Run the tests from the repository root (Node.js 20 or newer, no packages needed)
 node --test
 ```
 
-The expected behaviour of the app is written down as specs in [`openspec/specs/`](openspec/specs/), and each change is planned in [`openspec/changes/`](openspec/changes/) before it is built. The app's structure is drawn as a C4 model in [`docs/architecture/`](docs/architecture/), kept up to date with each change. [`CLAUDE.md`](CLAUDE.md) has the architecture notes and the workflow rules used for AI-assisted changes.
+The expected behaviour of the app is written down as specs in [`openspec/specs/`](openspec/specs/), and each change is planned in [`openspec/changes/`](openspec/changes/) before it is built. The app's structure is drawn as a C4 model in [`docs/architecture/`](docs/architecture/), kept up to date with each change. [`AGENTS.md`](AGENTS.md) has the architecture notes and the workflow rules used for AI-assisted changes.
 
 ### Technical notes
 
