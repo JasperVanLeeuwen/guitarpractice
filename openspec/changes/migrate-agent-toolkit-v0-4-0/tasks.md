@@ -60,3 +60,11 @@ pushing, archiving, or deleting anything `install` did not generate.
 - Review (`reviewer` role), fix blocking findings; archive the change on the branch only when the
   owner approves; merge and push only when the owner asks.
 - Follow-up change, not part of this one: pin the smplr version imported in `engine.js`.
+- Reviewed 2026-12-23. Code review (`reviewer`): ready after fixes; its one should-fix (the
+  proposal's sentence on when the hook refuses a push) and the missing files in the proposal's
+  Impact list are fixed. Security review (`security-reviewer`): ready to merge, nits only. The
+  hook line in `AGENTS.md` now also covers restarting programs after `setx`, worktrees whose
+  branch predates the hook, and checking `.agents/toolkit.*` before pushing someone else's branch.
+- Follow-ups outside this repository's change: in the toolkit, pass `--` before the source URL
+  to `git clone` and `git fetch`; pin Superpowers to a commit instead of the `v7.1.0` tag, if
+  Claude Code's marketplace source accepts one (not verified).
