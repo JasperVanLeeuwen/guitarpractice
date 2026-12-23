@@ -238,6 +238,22 @@ export class ChordEngine {
     }
   }
 
+  // The chord _advanceChord() will move to at the next chord change.
+  // Keep the two in sync: if one changes how the next chord is picked, so must the other.
+  peekUpcoming() {
+    // When stopped, start() will begin from the selection. Ignore currentProgression then:
+    // a beat queued just before stop() can still fire and rebuild it.
+    const live = this.state.isRunning ? this.currentProgression : null;
+    const p = live ?? buildProgression(this.state.progressionTypeId, this.state.keyIndex);
+    const index = (live && this.currentChordIndex >= 0)
+      ? (this.currentChordIndex + 1) % p.chords.length
+      : 0;
+    const chord  = p.chords[index];
+    const degree = p.degrees[index];
+    return { label: this.state.chordsHidden ? degree : chord, chord, degree, index };
+  }
+
+  // Keep in sync with peekUpcoming().
   _advanceChord() {
     if (!this.currentProgression) {
       this.currentProgression = buildProgression(this.state.progressionTypeId, this.state.keyIndex);

@@ -190,6 +190,31 @@
   .chord-name.entering{opacity:1;transform:translateY(0)}
   .chord-name.roman{font-style:italic;color:var(--stamp);font-size:clamp(110px,15vw,220px)}
 
+  /* current chord + the upcoming one, read-ahead in faded ink */
+  .chord-row{
+    display:flex;align-items:flex-end;flex-wrap:wrap;
+    gap:4px 18px;
+    max-width:100%;
+  }
+  .next-chord{
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+    padding-bottom:.4em;            /* sit on the big chord's baseline, not its descender */
+  }
+  .next-label{
+    font-family:'Special Elite',monospace;
+    font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink-faded);
+  }
+  .next-name{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:clamp(36px, 4.5vw, 72px);
+    line-height:1;
+    letter-spacing:-.01em;
+    color:var(--ink-faded);
+  }
+  .next-chord.roman .next-name{font-style:italic}
+
   /* the staff snippet under the chord */
   .progression-staff{
     display:flex;align-items:center;gap:0;
@@ -424,6 +449,8 @@
     .page{padding:24px 28px 20px;gap:14px}
     .body{grid-template-columns:1fr 180px;gap:22px}
     .chord-name{font-size:clamp(108px, 18vw, 200px)}
+    .chord-row{column-gap:14px}
+    .next-name{font-size:clamp(32px, 4.2vw, 56px)}
     .doodle{display:none}
   }
 
@@ -440,6 +467,9 @@
     .stamp{position:relative;top:auto;right:auto;display:inline-block;align-self:center;margin-top:6px;transform:rotate(-5deg)}
     .body{grid-template-columns:1fr;gap:18px}
     .chord-name{font-size:clamp(96px, 30vw, 180px);text-align:center;align-self:center}
+    .chord-row{flex-direction:column;align-items:center;align-self:center}
+    .next-chord{flex-direction:row;align-items:baseline;gap:10px;padding-bottom:0}
+    .next-name{font-size:clamp(30px, 9vw, 48px)}
     .meta-row{justify-content:center;flex-wrap:wrap}
     .display{align-items:center}
     .progression-staff{width:100%}
@@ -475,6 +505,7 @@
     .page{padding:16px 14px 14px}
     .masthead .title{font-size:15px;letter-spacing:.14em}
     .chord-name{font-size:clamp(80px, 26vw, 140px)}
+    .next-name{font-size:clamp(28px, 9vw, 40px)}
     .ink-chip{font-size:13px;padding:4px 7px}
     .ink-chip.key{min-width:30px}
     .chooser .row .name{font-size:16px;width:36px}
@@ -517,7 +548,13 @@
             <span id="rb-bar-counter">·</span>
           </div>
 
-          <div class="chord-name" id="rb-chord">–</div>
+          <div class="chord-row">
+            <div class="chord-name" id="rb-chord">–</div>
+            <div class="next-chord" id="rb-next">
+              <span class="next-label">next →</span>
+              <span class="next-name">–</span>
+            </div>
+          </div>
 
           <div class="progression-staff" id="rb-staff">
             <!-- bars will be inserted here -->
@@ -624,6 +661,8 @@
   const engine = new ChordEngine();
 
   const chordEl    = document.getElementById('rb-chord');
+  const nextEl     = document.getElementById('rb-next');
+  const nextNameEl = nextEl.querySelector('.next-name');
   const progName   = document.getElementById('rb-prog-name');
   const keyName    = document.getElementById('rb-key-name');
   const barCounter = document.getElementById('rb-bar-counter');
@@ -692,6 +731,16 @@
     keyName.textContent = `in ${prog.key}`;
   }
 
+  // Read at the moment of rendering, so a change made mid-animation is never overwritten.
+  // During the 180 ms chord swap the engine has already advanced, so hold off until the swap renders it.
+  let swapPending = false;
+  function renderUpcoming(){
+    if (swapPending) return;
+    const up = engine.peekUpcoming();
+    nextNameEl.textContent = up.label;
+    nextEl.classList.toggle('roman', engine.state.chordsHidden);
+  }
+
   function buildChooser(){
     PROGRESSION_TYPES.forEach(t=>{
       const b = document.createElement('button');
@@ -756,6 +805,7 @@
     typeRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', c.dataset.type === s.progressionTypeId));
     keyRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', +c.dataset.key === s.keyIndex));
     rebuildStaff();
+    renderUpcoming();
     if (!s.isRunning){
       chordEl.textContent='–';
       chordEl.classList.remove('roman');
@@ -779,12 +829,19 @@
       staffEl.querySelectorAll('.staff-bar').forEach((b,i)=> b.classList.toggle('current', i===index));
       if (index >= 0) barCounter.textContent = `bar ${index+1}/${progression.chords.length}`;
     }
+    // upcoming chord changes together with the big chord: in its swap timeout, or right now
+    if (!transition) renderUpcoming();
     if (!chord) return;
     if (transition){
+      swapPending = true;
       chordEl.classList.add('exiting');
       setTimeout(()=>{
-        chordEl.textContent = chord;
-        chordEl.classList.toggle('roman', roman);
+        swapPending = false;
+        renderUpcoming();
+        // same chord as the event, in the notation that's selected now (Show may have changed mid-swap)
+        const hidden = engine.state.chordsHidden;
+        chordEl.textContent = hidden ? progression.degrees[index] : progression.chords[index];
+        chordEl.classList.toggle('roman', hidden);
         chordEl.classList.remove('exiting');
         chordEl.classList.add('entering');
         setTimeout(()=>chordEl.classList.remove('entering'), 220);
@@ -799,6 +856,7 @@
   rebuildBeats(engine.state.beatsPerMeasure);
   buildChooser();
   rebuildStaff();
+  renderUpcoming();
   rotateNeedle(engine.state.bpm);
 
   if ('serviceWorker' in navigator) {
