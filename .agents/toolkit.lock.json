@@ -1,38 +1,46 @@
 {
-  "agentsMd": "sha256:c8da605fff892a72390b1545c690b4972daeb5988b961241a0a76ac5a1fb9328",
-  "commit": "6c0bf9a9757ed1e70d0052b3dab924235671b61a",
+  "agentsMd": "sha256:a0fb8f917319330c10533fb5b469adf3dc83856aa289392d095a18d1c85263bc",
+  "commit": "f5629f2e887de257d68709eae7574639a0d4aea4",
   "files": {
-    ".agents/roles/reviewer.md": "sha256:3dbada6b0e3a1dc44793f48c0a68931b8d8080c91c6ca75fa8b0082a32d4f166",
+    ".agents/roles/plan-reviewer.md": "sha256:bce936cdcbed129176e08362dfe6915271fe0cb1614d437399966d9d20466fa1",
+    ".agents/roles/reviewer.md": "sha256:86a68498f4719acfdf8c3e23266185258ec40ecbe7d4143bea952102b010b83e",
+    ".agents/roles/security-reviewer.md": "sha256:b69b7c34c04ad175cb2d729cb1ff8fa64d50424ed6c74dce030cc29d32863114",
     ".agents/skills/c4-architecture/LICENSE": "sha256:4b4447da5344f8b2d3a8a19ba8366d1ac7a24d9ab4690bd04576dc772ddf8321",
-    ".agents/skills/c4-architecture/README.md": "sha256:c23a3bdc5c7900ff6faee4785cb043a85e4133a04046bf2387d827b9d5159c61",
-    ".agents/skills/c4-architecture/SKILL.md": "sha256:9740104d8e76be220e63b75e5710162805b9248348cb9cb1c4a8a0623a3616ed",
-    ".agents/skills/c4-architecture/references/advanced-patterns.md": "sha256:abd2a3238ab4984596815a36ebdcf1ae5e2ab46ed7b57174d0a3a46c16557985",
-    ".agents/skills/c4-architecture/references/c4-syntax.md": "sha256:c38ab18e2c67a8e0eb9fac18e1c3ff4597422cff8008b44aff50098646946630",
-    ".agents/skills/c4-architecture/references/common-mistakes.md": "sha256:3f42d85b8c2c92d540e9d433de8cbba29ff7e08d6a57b5c4cd84d6edd841ff41",
-    ".claude/agents/reviewer.md": "sha256:3dbada6b0e3a1dc44793f48c0a68931b8d8080c91c6ca75fa8b0082a32d4f166",
+    ".agents/skills/c4-architecture/README.md": "sha256:761292f04ecc0273e396d974eb5099f5079a727370bae08b8cfb491c69b63626",
+    ".agents/skills/c4-architecture/SKILL.md": "sha256:cd05ab44f75a5bdffc8fcdea71c749dcd9d0122208dfa45d1ee4dc1d5c8d99d6",
+    ".agents/skills/c4-architecture/references/advanced-patterns.md": "sha256:1304fa72ab7c1776b9c14ae00db447c617274ec376a3c958cf569f920dcb8046",
+    ".agents/skills/c4-architecture/references/c4-syntax.md": "sha256:27249b861d0ad616bbc82a06799a10faca812ba9563cca5c48ba2eb5543bc2f9",
+    ".agents/skills/c4-architecture/references/common-mistakes.md": "sha256:15c1a8bc94cc0775e4afe3b86d7c29165eea12e4ba57178693585f9fa051d17c",
+    ".claude/agents/plan-reviewer.md": "sha256:bce936cdcbed129176e08362dfe6915271fe0cb1614d437399966d9d20466fa1",
+    ".claude/agents/reviewer.md": "sha256:86a68498f4719acfdf8c3e23266185258ec40ecbe7d4143bea952102b010b83e",
+    ".claude/agents/security-reviewer.md": "sha256:b69b7c34c04ad175cb2d729cb1ff8fa64d50424ed6c74dce030cc29d32863114",
     ".claude/skills/c4-architecture/LICENSE": "sha256:4b4447da5344f8b2d3a8a19ba8366d1ac7a24d9ab4690bd04576dc772ddf8321",
-    ".claude/skills/c4-architecture/README.md": "sha256:c23a3bdc5c7900ff6faee4785cb043a85e4133a04046bf2387d827b9d5159c61",
-    ".claude/skills/c4-architecture/SKILL.md": "sha256:9740104d8e76be220e63b75e5710162805b9248348cb9cb1c4a8a0623a3616ed",
-    ".claude/skills/c4-architecture/references/advanced-patterns.md": "sha256:abd2a3238ab4984596815a36ebdcf1ae5e2ab46ed7b57174d0a3a46c16557985",
-    ".claude/skills/c4-architecture/references/c4-syntax.md": "sha256:c38ab18e2c67a8e0eb9fac18e1c3ff4597422cff8008b44aff50098646946630",
-    ".claude/skills/c4-architecture/references/common-mistakes.md": "sha256:3f42d85b8c2c92d540e9d433de8cbba29ff7e08d6a57b5c4cd84d6edd841ff41"
+    ".claude/skills/c4-architecture/README.md": "sha256:761292f04ecc0273e396d974eb5099f5079a727370bae08b8cfb491c69b63626",
+    ".claude/skills/c4-architecture/SKILL.md": "sha256:cd05ab44f75a5bdffc8fcdea71c749dcd9d0122208dfa45d1ee4dc1d5c8d99d6",
+    ".claude/skills/c4-architecture/references/advanced-patterns.md": "sha256:1304fa72ab7c1776b9c14ae00db447c617274ec376a3c958cf569f920dcb8046",
+    ".claude/skills/c4-architecture/references/c4-syntax.md": "sha256:27249b861d0ad616bbc82a06799a10faca812ba9563cca5c48ba2eb5543bc2f9",
+    ".claude/skills/c4-architecture/references/common-mistakes.md": "sha256:15c1a8bc94cc0775e4afe3b86d7c29165eea12e4ba57178693585f9fa051d17c"
   },
   "generatedBy": "agent-toolkit: do not edit; run install",
   "lockVersion": 1,
-  "ref": "v0.3.0",
+  "ref": "v0.4.0",
   "selected": {
     "instructions": [
       "core",
       "workflow",
       "testing",
       "git",
+      "dependencies",
       "architecture-docs",
+      "decisions-and-changelog",
       "openspec",
       "superpowers"
     ],
     "mcp": [],
     "roles": [
-      "reviewer"
+      "reviewer",
+      "plan-reviewer",
+      "security-reviewer"
     ],
     "skills": [
       "c4-architecture"
