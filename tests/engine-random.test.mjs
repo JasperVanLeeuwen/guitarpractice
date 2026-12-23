@@ -1,16 +1,11 @@
 // Tests for Random mode (openspec random-chords).
 // Run from the repo root: node --test
 //
-// Same harness as engine-stop.test.mjs: window.AudioContext is replaced before engine.js is
-// imported, and the piano is a stub that records MIDI notes.
+// Same harness as the other engine tests (helpers.mjs replaces the AudioContext); the piano is a
+// stub that records the MIDI notes it is asked to start.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-
-class FakeAudioContext {
-  constructor() { this.currentTime = 0; this.state = 'running'; }
-  resume() {}
-}
-globalThis.window = { AudioContext: FakeAudioContext };
+import { sleep } from './helpers.mjs';
 const engineModule = await import('../engine.js');
 const { buildRandomPool } = engineModule;
 
@@ -154,7 +149,7 @@ function randomEngine(t, { rand = seeded(1), qualities, key = 0 } = {}) {
   e.selectProgression('random', key);
   e.state.isRunning = true;
   const notes = [];
-  e.piano = { start: ({ note }) => notes.push(note) };
+  e.piano = { start: ({ note }) => { notes.push(note); return () => {}; }, stop() {} };
   e.pianoReady = true;
   e.state.pianoEnabled = true;
   const changes = [];
@@ -261,7 +256,6 @@ test('running: switching a quality off redraws the upcoming chord without it', (
 // Same timing as engine-stop.test.mjs: 200 BPM, 3/4, 1 bar per chord, so every downbeat is a
 // chord change; downbeats at 0.05 and 0.95 s on the fake AudioContext clock.
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 test('Stop then Play at once: the new run starts with the chord shown after Stop', async (t) => {
   const e = new ChordEngine();
@@ -272,7 +266,7 @@ test('Stop then Play at once: the new run starts with the chord shown after Stop
   e.setBeatsPerMeasure(3);
   e.setMeasuresPerChord(1);
   const notes = [];
-  e.piano = { start: ({ note }) => notes.push(note) };
+  e.piano = { start: ({ note }) => { notes.push(note); return () => {}; }, stop() {} };
   e.pianoReady = true;
   e.state.pianoEnabled = true;
   const changes = [];

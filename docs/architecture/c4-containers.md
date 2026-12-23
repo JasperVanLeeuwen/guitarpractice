@@ -10,9 +10,9 @@ C4Container
   System_Ext(fonts, "Google Fonts", "Serves the page's web fonts")
 
   System_Boundary(app, "Guitar Chord Practice") {
-    Container(sw, "Service worker", "JavaScript, Service Worker API", "sw.js: serves app files from the cache")
+    Container(sw, "Service worker", "JavaScript, Service Worker API", "sw.js: app files network-first")
     Container(page, "Practice page", "HTML, CSS, JavaScript modules", "index.html + engine.js: screen, timing, audio")
-    ContainerDb(cache, "Offline cache", "Cache Storage", "Precached app files (ASSETS)")
+    ContainerDb(cache, "Offline cache", "Cache Storage", "Latest app files, for offline use")
   }
 
   Boundary(pianoDeps, "Piano audio", "Loaded on first use") {
@@ -22,7 +22,7 @@ C4Container
 
   Rel(player, page, "Plays along", "Touch/mouse")
   Rel(page, sw, "Registers", "Service Worker API")
-  Rel(sw, cache, "Precaches, serves from", "Cache API")
+  Rel(sw, cache, "Refreshes, falls back to offline", "Cache API")
   Rel(page, jsdelivr, "Imports smplr", "HTTPS")
   Rel(page, samples, "Downloads samples", "HTTPS")
   Rel(page, fonts, "Loads fonts", "HTTPS")
@@ -36,9 +36,11 @@ C4Container
 - **Practice page** is one container: `index.html` (markup, inline styles and the view script) and
   `engine.js` (theory, timing, audio) load together as one page. Its parts are in
   [c4-components-practice-page.md](c4-components-practice-page.md).
-- **Service worker** intercepts every request the page makes. Files in the cache are served from it
-  (cache first); everything else, including smplr, the samples and the fonts, goes to the network and
-  is not cached.
-- **Offline cache** holds the files listed in `ASSETS` in `sw.js`, under a cache named by `CACHE`.
-  Bumping `CACHE` makes installed apps fetch the new files and drop the old cache.
-- `app.js` and `styles.css` are the old version of the app. Nothing loads them, so they are not shown.
+- **Service worker** answers the page's same-origin GET requests, which are the app's own files. It fetches each
+  one from the network first (`cache: 'no-cache'`, so the browser's HTTP cache can't hand back an old copy),
+  stores the fresh response in the offline cache and returns it. When the network fails it serves the
+  cached copy. An installed app therefore runs the latest version on its next online open. Cross-origin
+  requests (smplr, the samples, the fonts) are not intercepted and not cached.
+- **Offline cache** holds the files listed in `ASSETS` in `sw.js`, precached at install with
+  `cache: 'reload'`, under a cache named by `CACHE`, and is refreshed by every online request. Bump
+  `CACHE` only when `ASSETS` changes; content changes need no bump.

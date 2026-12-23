@@ -727,12 +727,20 @@
     }
   }
 
+  // The selection the staff was last built for (form, key and, in Random mode, the chord
+  // qualities): the state handler only rebuilds the staff when it changes.
+  const staffSelection = s => `${s.progressionTypeId}|${s.keyIndex}|${s.randomQualities.join(',')}`;
+  let staffBuiltFor = '';
   function rebuildStaff(){
+    // Same form and key (only the Random chord qualities changed): keep the highlight on the chord
+    // playing now, if the new staff has it. A new form or key shows no highlight until its first
+    // chord starts.
+    const sameFormAndKey = staffBuiltFor.startsWith(`${engine.state.progressionTypeId}|${engine.state.keyIndex}|`);
+    staffBuiltFor = staffSelection(engine.state);
     staffEl.innerHTML='';
     const prog = engine.selectedProgression();
     staffEl.classList.toggle('random', !!prog.random);
-    // keep the highlight on the chord playing now (a rebuild happens on every setting change)
-    const playing = engine.state.isRunning ? engine.currentChord : null;
+    const playing = engine.state.isRunning && sameFormAndKey ? engine.currentChord : null;
     prog.chords.forEach((c,i)=>{
       const bar = document.createElement('div');
       bar.className='staff-bar';
@@ -837,7 +845,7 @@
     keyRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', +c.dataset.key === s.keyIndex));
     qualityRow.hidden = s.progressionTypeId !== RANDOM_FORM_ID;
     qualityRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', s.randomQualities.includes(c.dataset.quality)));
-    rebuildStaff();
+    if (staffBuiltFor !== staffSelection(s)) rebuildStaff();
     if (!s.isRunning){
       swapRun++;
       swapPending = false;

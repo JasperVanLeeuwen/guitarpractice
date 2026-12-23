@@ -1,40 +1,8 @@
 // Regression tests for "Stop ends the practice immediately" (openspec practice-session).
 // Run from the repo root: node --test
-//
-// engine.js is a browser module: it reads window.AudioContext at import time and needs a
-// piano from a CDN. Both are replaced here; the scheduler, chord advancement and the
-// chord-to-MIDI mapping are the real code. The AudioContext clock is set by hand, so each
-// test decides exactly which beats the lookahead scheduler queues.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-
-class FakeAudioContext {
-  constructor() { this.currentTime = 0; this.state = 'running'; }
-  resume() {}
-}
-globalThis.window = { AudioContext: FakeAudioContext };
-const { ChordEngine } = await import('../engine.js');
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-// 200 BPM, 3/4, 1 bar per chord, ii–V–I in C, piano on: every downbeat is a chord change,
-// a beat is 0.3 s, and beats fall at 0.05, 0.35, 0.65, then the next downbeat at 0.95.
-// Stops the engine when the test ends, pass or fail, so its scheduler interval cannot keep Node alive.
-function fastEngine(t) {
-  const e = new ChordEngine();
-  t.after(() => e.stop());
-  e.setBpm(200);
-  e.setBeatsPerMeasure(3);
-  e.setMeasuresPerChord(1);
-  const notes = [];
-  e.piano = { start: ({ note }) => notes.push(note) };
-  e.pianoReady = true;
-  e.state.pianoEnabled = true;
-  const events = [];
-  e.on('chord', p => events.push({ type: 'chord', chord: p.chord, transition: p.transition }));
-  e.on('beat', p => events.push({ type: 'beat', beat: p.beat }));
-  return { e, notes, events };
-}
+import { fastEngine, playBeat, sleep } from './helpers.mjs';
 
 // Play the first chord (Dm7), then move the clock to 80 ms before the next downbeat, so the
 // scheduler queues the G7 change about 80 ms ahead. Returns once that change is queued.
@@ -85,4 +53,68 @@ test('Stop then Play at once: the new run starts at Dm7 and the old change never
   assert.deepEqual(changes, ['Dm7']);
   assert.deepEqual(notes.slice(notesFromStart), DM7);
   assert.equal(e.measureCount, 1, 'only the new run\'s downbeat counted as a bar');
+});
+
+// "The piano chord that is sounding and any metronome click not yet heard SHALL fall silent at Stop."
+
+test('Stop cuts off every metronome click that has not finished', async (t) => {
+  const { e } = fastEngine(t);
+  e.setMetronomeEnabled(true);
+  e.start();                            // clock 0: the first tick queues the click at 0.05
+  await sleep(40);
+  const ctx = e.audioCtx;
+  ctx.oscillators[0].ended = true;      // that click has finished playing
+  ctx.oscillators[0].onended?.();
+  ctx.currentTime = e.nextBeatTime - 0.05;   // the next click is queued, 50 ms ahead
+  await sleep(40);
+  assert.ok(ctx.oscillators.length >= 2, `a click is queued ahead (${ctx.oscillators.length} created)`);
+  e.stop();
+  const unfinished = ctx.oscillators.filter(o => !o.ended);
+  assert.ok(unfinished.length >= 1);
+  for (const o of unfinished) assert.equal(o.output.output, null, 'click gain disconnected from the speakers');
+});
+
+test('Stop silences the piano', (t) => {
+  const { e } = fastEngine(t);
+  let stops = 0;
+  e.piano.stop = () => { stops++; };
+  e.start();
+  e.stop();
+  assert.equal(stops, 1);
+});
+
+test('Stop with no piano loaded does not throw', (t) => {
+  const { e } = fastEngine(t);
+  e.piano = null;
+  e.pianoReady = false;
+  e.state.pianoEnabled = false;   // otherwise start() would try to load smplr from the CDN
+  e.start();
+  assert.doesNotThrow(() => e.stop());
+});
+
+// The piano holds each chord until the next chord change, however the settings change in between.
+
+test('piano chord notes are started without a fixed end', async (t) => {
+  const { e, pianoLog } = fastEngine(t);
+  e.start();
+  await playBeat(e);                                  // Dm7 downbeat
+  const starts = pianoLog.filter(x => 'note' in x);
+  assert.deepEqual(starts.map(x => x.note), DM7);
+  for (const s of starts) assert.equal(s.duration, undefined, `note ${s.note} has no duration`);
+});
+
+test('after 1 → 4 bars per chord mid-chord, Dm7 is held until G7 starts and released then', async (t) => {
+  const { e, pianoLog, events } = fastEngine(t);
+  e.start();
+  await playBeat(e);                                  // Dm7 downbeat, 1 bar per chord
+  e.setMeasuresPerChord(4);
+  for (let i = 0; i < 11; i++) await playBeat(e);    // rest of Dm7's 4 bars (3/4): 11 more beats
+  assert.deepEqual(pianoLog.filter(x => 'release' in x), [], 'Dm7 not released before the change');
+  await playBeat(e);                                  // G7 downbeat
+  const changes = events.filter(ev => ev.type === 'chord' && ev.transition).map(ev => ev.chord);
+  assert.deepEqual(changes, ['Dm7', 'G7']);
+  const releasedAt = pianoLog.findIndex(x => 'release' in x);
+  const g7StartAt = pianoLog.findIndex(x => x.note === G7[0]);
+  assert.deepEqual(pianoLog.slice(releasedAt, g7StartAt).map(x => x.release).sort(), [...DM7].sort(),
+    'all Dm7 notes released right before G7 starts');
 });

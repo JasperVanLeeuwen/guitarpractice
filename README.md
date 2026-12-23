@@ -16,7 +16,7 @@ python -m http.server
 
 Opening `index.html` straight from disk (`file://`) does not work: the page loads its engine as a JavaScript module, which browsers block from local files.
 
-On a phone, use "Add to Home Screen" to install it as a standalone app. The app itself then works offline; the piano sound and the fonts are downloaded from the internet and need a connection.
+On a phone, use "Add to Home Screen" to install it as a standalone app. The app itself then works offline; the piano sound and the fonts are downloaded from the internet and need a connection. When it is opened online, the installed app loads the latest version and keeps that copy for offline use, so updates arrive without reinstalling.
 
 ## Features
 
@@ -24,10 +24,11 @@ On a phone, use "Add to Home Screen" to install it as a standalone app. The app 
 - **Tempo** — 40–200 BPM, typed into the tempo card; the dial's needle shows the current tempo. Can be changed while playing.
 - **Time** — 4/4 or 3/4.
 - **Bars / chord** — the chord changes every 1, 2 or 4 bars (default 2).
+- **Changing settings while playing** — Time and Bars / chord can be changed mid-practice without losing your place: the bar you are in takes the new time signature, and the bars already played on the current chord count toward the new Bars / chord.
 - **Pulse** — one dot per beat; the downbeat is marked in red.
 - **Click** — optional metronome click, accented on the downbeat.
 - **Piano** — optional: plays each chord on a sampled grand piano, held until the next change. The samples load the first time the piano is switched on.
-- **Play / Stop** — Stop ends the practice at once: no further chord is played or shown.
+- **Play / Stop** — Stop ends the practice at once: no further chord is played or shown, the piano chord fades out within half a second, and no further click sounds.
 
 ### Chord display
 - The current chord, large, with a short animation at each change.
@@ -69,7 +70,6 @@ icon.svg        — app icon
 tests/          — engine regression tests
 openspec/       — behaviour specs and change history (OpenSpec)
 docs/architecture/ — C4 architecture diagrams (Mermaid)
-app.js, styles.css — the old version of the app; no longer used
 ```
 
 ## Development
