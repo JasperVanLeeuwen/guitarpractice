@@ -21,19 +21,19 @@ OpenSpec owns *what* gets built; Superpowers supplies execution discipline for *
 
 ## Architecture
 
-The live app is two files: `index.html` (markup, inline `<style>`, and an inline module script that is the view layer) and `engine.js` (all music theory, timing and audio). `app.js` and `styles.css` are the old version: nothing loads them and `sw.js` does not cache them, so don't edit them for app changes. When a change adds, removes or renames a user-visible feature or a file, update `README.md` too.
+The live app is two files: `index.html` (markup, inline `<style>`, and an inline module script that is the view layer) and `engine.js` (all music theory, timing and audio). When a change adds, removes or renames a user-visible feature or a file, update `README.md` too.
 
 ### engine.js
 
-Exports `NOTES`, `PROGRESSION_TYPES`, `buildProgression()` and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat` and `chord` events (the engine also emits `pianoStatus`, which the view does not use) and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
+Exports `NOTES`, `PROGRESSION_TYPES`, `CHORD_INTERVALS`, `buildProgression()` and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat` and `chord` events (the engine also emits `pianoStatus`, which the view does not use) and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
 
-**Music theory** — `NOTES` (12 chromatic notes) and `PROGRESSION_TYPES` (each step is semitone offset + chord quality + Roman numeral). `buildProgression(typeId, keyIndex)` computes chord names on the fly from intervals; nothing is hardcoded per key.
+**Music theory** — `NOTES` (12 chromatic notes) and `PROGRESSION_TYPES` (each step is semitone offset + chord quality + Roman numeral). `buildProgression(typeId, keyIndex)` computes the chords on the fly from intervals (names, degrees, and each chord's root pitch class and quality); nothing is hardcoded per key.
 
 **Timing engine** — Web Audio lookahead scheduler: `setInterval` fires every 25 ms and `_scheduler()` looks 100 ms ahead. `_scheduleClick()` places metronome oscillators at exact `AudioContext` times; `_onBeatVisual()` is queued with `setTimeout` for the same beat time. Each queued beat carries the run id (`_runId`, changed by `start()` and `stop()`) and is dropped if the run has ended, so Stop takes effect immediately.
 
-**Chord advancement** — `_onBeatVisual` → `_transitionToNextChord` → `_advanceChord`. Chord changes happen on beat 0 of every Nth measure (`measuresPerChord`); `measureCount` counts downbeats. `peekUpcoming()` returns the chord `_advanceChord()` will move to next; keep the two in sync.
+**Chord advancement** — `_onBeatVisual` → `_transitionToNextChord` → `_advanceChord`. Chord changes happen on a downbeat once the current chord has had `measuresPerChord` bars; `measureCount` counts the bars played on the current chord, so changing Bars / chord while running keeps the chord's progress. `_scheduler()` wraps the beat number when it queues a beat, so a Time change applies to the bar in progress. `_nextChordPosition()` decides where the next change goes; `peekUpcoming()` reports it and `_advanceChord()` moves there, so the two cannot disagree.
 
-**Piano playback** — `SplendidGrandPiano` from [smplr](https://github.com/danigb/smplr), loaded with a dynamic `import()` from jsDelivr by `_initPiano()` on first use (Piano toggled on, or Play with piano on). `_playChord()` parses the chord name (root + quality suffix), maps the quality to intervals via `CHORD_INTERVALS`, builds MIDI notes from C3 (MIDI 48) and calls `piano.start()` with a duration of one chord window.
+**Piano playback** — `SplendidGrandPiano` from [smplr](https://github.com/danigb/smplr), loaded with a dynamic `import()` from jsDelivr by `_initPiano()` on first use (Piano toggled on, or Play with piano on). `_playChord(root, quality)` takes the chord's root and quality from the progression, maps the quality to intervals via `CHORD_INTERVALS`, builds MIDI notes from C3 (MIDI 48) and calls `piano.start()` with no duration. It keeps the stop functions `piano.start()` returns; `_transitionToNextChord()` releases them before the next chord starts, so a chord is held until the next change whatever the settings do in between. `stop()` calls `piano.stop()`.
 
 **State** — single `state` object (bpm, time signature, measuresPerChord, progression/key selection, toggles, `isRunning`). A progression/key change while running takes effect at the next chord change by resetting `currentChordIndex = -1` and `measureCount = 0`.
 
@@ -43,4 +43,4 @@ No framework; the DOM is updated imperatively from engine events. A chord change
 
 ### PWA
 
-`sw.js` uses install-time precaching of `ASSETS` (cache-first, network fallback for everything else). Bump `CACHE` whenever `index.html` or `engine.js` changes, or installed PWAs keep the old files. The smplr CDN and its sample audio files are fetched from the network and not cached by the service worker.
+`sw.js` precaches `ASSETS` at install and serves same-origin GET requests network-first (`cache: 'no-cache'`), storing each fresh response in `CACHE` and falling back to it offline. An installed PWA therefore runs the latest `index.html` and `engine.js` on its next online open without a cache bump. Bump `CACHE` when the `ASSETS` list changes. Cross-origin requests (the smplr CDN and its samples, the web fonts) are not intercepted and not cached.

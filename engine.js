@@ -1,5 +1,4 @@
-// Chord practice engine — instantiable so multiple variants can coexist on a page.
-// Wraps the music theory, timing scheduler, metronome, and piano playback.
+// Chord practice engine: music theory, timing scheduler, metronome and piano playback.
 // The view layer subscribes via callbacks; the engine knows nothing about the DOM.
 
 export const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -64,7 +63,8 @@ export const PROGRESSION_TYPES = [
   ]},
 ];
 
-const CHORD_INTERVALS = {
+// Semitones above the root for each chord quality used in PROGRESSION_TYPES.
+export const CHORD_INTERVALS = {
   '':     [0, 4, 7],
   'm':    [0, 3, 7],
   '7':    [0, 4, 7, 10],
@@ -77,12 +77,12 @@ export function buildProgression(typeId, keyIndex) {
   return {
     name:    type.name,
     key:     NOTES[keyIndex],
-    chords:  type.steps.map(s => NOTES[(keyIndex + s.semitones) % 12] + s.quality),
-    degrees: type.steps.map(s => s.degree),
+    chords:    type.steps.map(s => NOTES[(keyIndex + s.semitones) % 12] + s.quality),
+    degrees:   type.steps.map(s => s.degree),
+    roots:     type.steps.map(s => (keyIndex + s.semitones) % 12),   // pitch class, index into NOTES
+    qualities: type.steps.map(s => s.quality),
   };
 }
-
-const AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
 
 export class ChordEngine {
   constructor() {
@@ -102,9 +102,13 @@ export class ChordEngine {
     // Changes on every start() and stop(). A beat queued by _scheduler() carries the id of the
     // run that queued it and is dropped if that run has ended, so Stop takes effect at once.
     this._runId = 0;
+    // Gain nodes of metronome clicks handed to Web Audio and not yet finished; stop() cuts them off.
+    this._clickGains = new Set();
+    // Stop functions (returned by piano.start()) of the chord now sounding; released at the next change.
+    this._heldNotes = [];
     this.nextBeatTime = 0;
     this.currentBeat = 0;
-    this.measureCount = 0;
+    this.measureCount = 0;   // bars played on the current chord, including the one in progress
     this.currentProgression = null;
     this.currentChordIndex = -1;
     this.piano = null;
@@ -128,14 +132,15 @@ export class ChordEngine {
     this.state.bpm = Math.max(40, Math.min(200, parseInt(bpm) || 80));
     this.emit('state', this.state);
   }
+  // While running, the bar in progress takes the new length: _scheduler() wraps the beat number
+  // when it queues a beat, against the signature in force then.
   setBeatsPerMeasure(n) {
     this.state.beatsPerMeasure = n;
-    this.currentBeat = 0;
     this.emit('state', this.state);
   }
+  // While running, the bars already played on the current chord count toward the new setting.
   setMeasuresPerChord(n) {
     this.state.measuresPerChord = n;
-    this.measureCount = 0;
     this.emit('state', this.state);
   }
   setMetronomeEnabled(v) {
@@ -186,7 +191,11 @@ export class ChordEngine {
   }
 
   _ensureAudio() {
-    if (!this.audioCtx) this.audioCtx = new AudioCtxCtor();
+    // Looked up here, not at import, so the module also loads where there is no Web Audio (Node tests).
+    if (!this.audioCtx) {
+      const Ctor = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+      this.audioCtx = new Ctor();
+    }
     if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
   }
 
@@ -208,16 +217,19 @@ export class ChordEngine {
     }
   }
 
-  _playChord(chordName) {
+  // root: pitch class (0 = C); quality: a key of CHORD_INTERVALS. Voiced upward from C3 (MIDI 48).
+  // No fixed duration: the chord is held until _releaseChord() at the next change (or Stop), so a
+  // mid-chord change of tempo, Time or Bars / chord can't cut it short or let it overlap the next.
+  _playChord(root, quality) {
     if (!this.pianoReady || !this.state.pianoEnabled) return;
-    const m = chordName.match(/^([A-G][b#]?)(.*)$/);
-    if (!m) return;
-    const root = NOTES.indexOf(m[1]);
-    if (root < 0) return;
-    const ivs = CHORD_INTERVALS[m[2]] ?? CHORD_INTERVALS[''];
+    const ivs = CHORD_INTERVALS[quality];
     const base = 48 + root;
-    const dur = this.state.measuresPerChord * this.state.beatsPerMeasure * (60 / this.state.bpm);
-    ivs.forEach(s => this.piano.start({ note: base + s, velocity: 80, duration: dur }));
+    this._heldNotes = ivs.map(s => this.piano.start({ note: base + s, velocity: 80 }));
+  }
+
+  _releaseChord() {
+    this._heldNotes.forEach(release => release?.());
+    this._heldNotes = [];
   }
 
   _scheduleClick(time, isDownbeat) {
@@ -225,57 +237,70 @@ export class ChordEngine {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain); gain.connect(ctx.destination);
+    this._clickGains.add(gain);
+    osc.onended = () => this._clickGains.delete(gain);
     osc.frequency.value = isDownbeat ? 1000 : 750;
     gain.gain.setValueAtTime(isDownbeat ? 0.4 : 0.25, time);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
     osc.start(time); osc.stop(time + 0.04);
   }
 
-  _onBeatVisual(beat, runId) {
+  // beatsPerMeasure is the time signature the beat was queued under, which a Time change made
+  // while it waited in the queue doesn't alter.
+  _onBeatVisual(beat, runId, beatsPerMeasure) {
     if (runId !== this._runId) return;
-    this.emit('beat', { beat, beatsPerMeasure: this.state.beatsPerMeasure });
+    this.emit('beat', { beat, beatsPerMeasure });
     if (beat === 0) {
-      if (this.measureCount % this.state.measuresPerChord === 0) {
+      // No chord yet (just started, or a new form/key selected) or the chord has had its bars.
+      if (this.currentChordIndex < 0 || this.measureCount >= this.state.measuresPerChord) {
         this._transitionToNextChord();
+        this.measureCount = 0;
       }
       this.measureCount++;
     }
   }
 
-  // The chord _advanceChord() will move to at the next chord change.
-  // Keep the two in sync: if one changes how the next chord is picked, so must the other.
-  peekUpcoming() {
-    // When stopped, start() will begin from the selection. stop() clears currentProgression and
-    // the run id keeps late beats from rebuilding it; ignoring it here is only a safety net.
+  // Where the next chord change will go: the one place that decides it, for both
+  // peekUpcoming() and _advanceChord(). While running with a chord playing, the next chord of
+  // the live progression; otherwise (stopped, just started, or a new form/key selected while
+  // running) the first chord of the selection. When stopped, stop() has already cleared
+  // currentProgression and the run id keeps late beats from rebuilding it; the isRunning
+  // check is only a safety net.
+  _nextChordPosition() {
     const live = this.state.isRunning ? this.currentProgression : null;
-    const p = live ?? buildProgression(this.state.progressionTypeId, this.state.keyIndex);
-    const index = (live && this.currentChordIndex >= 0)
-      ? (this.currentChordIndex + 1) % p.chords.length
-      : 0;
+    if (live && this.currentChordIndex >= 0) {
+      return { progression: live, index: (this.currentChordIndex + 1) % live.chords.length };
+    }
+    return {
+      progression: live ?? buildProgression(this.state.progressionTypeId, this.state.keyIndex),
+      index: 0,
+    };
+  }
+
+  // The chord the next chord change will play.
+  peekUpcoming() {
+    const { progression: p, index } = this._nextChordPosition();
     const chord  = p.chords[index];
     const degree = p.degrees[index];
     return { label: this.state.chordsHidden ? degree : chord, chord, degree, index };
   }
 
-  // Keep in sync with peekUpcoming().
   _advanceChord() {
-    if (!this.currentProgression) {
-      this.currentProgression = buildProgression(this.state.progressionTypeId, this.state.keyIndex);
-      this.currentChordIndex = 0;
-    } else {
-      this.currentChordIndex = (this.currentChordIndex + 1) % this.currentProgression.chords.length;
-    }
-    return this.currentProgression.chords[this.currentChordIndex];
+    const { progression, index } = this._nextChordPosition();
+    this.currentProgression = progression;
+    this.currentChordIndex = index;
   }
 
   _transitionToNextChord() {
-    const next = this._advanceChord();
-    this._playChord(next);
+    this._advanceChord();
     const p = this.currentProgression;
+    const i = this.currentChordIndex;
+    this._releaseChord();
+    this._playChord(p.roots[i], p.qualities[i]);
     this.emit('chord', {
-      chord:   this.state.chordsHidden ? p.degrees[this.currentChordIndex] : next,
+      chord:   this.state.chordsHidden ? p.degrees[i] : p.chords[i],
       roman:   this.state.chordsHidden,
-      index:   this.currentChordIndex,
+      index:   i,
       progression: p,
       transition: true,
     });
@@ -286,11 +311,15 @@ export class ChordEngine {
     const runId = this._runId;
     while (this.nextBeatTime < this.audioCtx.currentTime + lookAhead) {
       const delay = Math.max(0, (this.nextBeatTime - this.audioCtx.currentTime) * 1000);
+      // Wrap against the time signature in force now, so a switch to fewer beats ends the bar
+      // in progress at once (it is never given a beat number the new signature doesn't have).
+      if (this.currentBeat >= this.state.beatsPerMeasure) this.currentBeat = 0;
       const beat = this.currentBeat;
-      setTimeout(() => this._onBeatVisual(beat, runId), delay);
-      if (this.state.metronomeEnabled) this._scheduleClick(this.nextBeatTime, this.currentBeat === 0);
+      const beatsPerMeasure = this.state.beatsPerMeasure;
+      setTimeout(() => this._onBeatVisual(beat, runId, beatsPerMeasure), delay);
+      if (this.state.metronomeEnabled) this._scheduleClick(this.nextBeatTime, beat === 0);
       this.nextBeatTime += 60 / this.state.bpm;
-      this.currentBeat = (this.currentBeat + 1) % this.state.beatsPerMeasure;
+      this.currentBeat++;
     }
   }
 
@@ -312,6 +341,11 @@ export class ChordEngine {
     clearInterval(this.scheduler);
     this.scheduler = null;
     this._runId++;
+    // Silence what Web Audio already holds: clicks scheduled ahead and the sounding piano chord.
+    this._clickGains.forEach(g => g.disconnect());
+    this._clickGains.clear();
+    this.piano?.stop();
+    this._heldNotes = [];
     this.state.isRunning = false;
     this.currentProgression = null;
     this.currentChordIndex = -1;

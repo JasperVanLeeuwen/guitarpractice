@@ -716,7 +716,11 @@
     }
   }
 
+  // The form/key the staff was last built for: rebuilding drops the current-bar highlight,
+  // so the state handler only rebuilds when the selection changes.
+  let staffBuiltFor = '';
   function rebuildStaff(){
+    staffBuiltFor = `${engine.state.progressionTypeId}|${engine.state.keyIndex}`;
     staffEl.innerHTML='';
     const prog = buildProgression(engine.state.progressionTypeId, engine.state.keyIndex);
     prog.chords.forEach((c,i)=>{
@@ -806,7 +810,7 @@
     if (beatsEl.children.length !== s.beatsPerMeasure) rebuildBeats(s.beatsPerMeasure);
     typeRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', c.dataset.type === s.progressionTypeId));
     keyRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', +c.dataset.key === s.keyIndex));
-    rebuildStaff();
+    if (staffBuiltFor !== `${s.progressionTypeId}|${s.keyIndex}`) rebuildStaff();
     if (!s.isRunning){
       swapRun++;
       swapPending = false;
