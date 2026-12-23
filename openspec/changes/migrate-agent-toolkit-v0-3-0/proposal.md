@@ -130,3 +130,12 @@ agent-toolkit `v0.3.0` (`6c0bf9a`) cloned at `$HOME/agent-toolkit-v0.3.0`.
   - The other tools' files: still absent.
 - **C4 model unchanged.** `git diff --stat main -- docs/` prints nothing, and
   `docs/architecture/README.md` still points at `.claude/skills/c4-architecture/`, which exists.
+
+## Verification after the owner's revision
+
+The owner had four Conventions entries removed (see `design.md`, "Owner revision after apply"):
+the `README.md` rule, the `executing-plans`/`subagent-driven-development` ban, the stricter C4
+rules for OpenSpec changes, and the Superpowers install notes. Those old `CLAUDE.md` rules (parts
+of lines 16, 20 and 24) are now deliberately dropped instead of kept in `AGENTS.md`. The C4 rules
+still stand in `openspec/config.yaml`. Everything else in "Verification (after the change)"
+stands. `check` exits 0 after the revision.

@@ -173,3 +173,24 @@ were asked before implementing.
    `.claude/settings.json`, and Superpowers is already installed from another source. A second
    copy would load every skill twice. Options: (a) commit no settings file (the default in this
    design); (b) commit the snippet's entries.
+
+## Owner revision after apply (2026-12-23)
+
+After reviewing the applied change, the owner had these four `AGENTS.md` Conventions entries
+removed. They are dropped on purpose and are not stated elsewhere in `AGENTS.md`:
+
+- **README.** "When a change adds, removes or renames a user-visible feature or a file, update
+  `README.md` too" (old `CLAUDE.md` line 24). No fragment states it, so the rule is no longer in
+  the agent instructions.
+- **Carrying out an OpenSpec change.** The ban on `executing-plans` and
+  `subagent-driven-development` for OpenSpec changes (old line 16). The `superpowers` fragment
+  applies as written: it offers them for carrying out `tasks.md`.
+- **The C4 model in OpenSpec changes.** Read `docs/architecture/` during explore and propose;
+  `design.md` states C4 changes with the updated diagrams; a `tasks.md` task; a check before
+  archiving (old line 20). The `architecture-docs` fragment applies. The same rules still stand
+  in `openspec/config.yaml` (`context`, the `design` and `tasks` rules, the archive guidance),
+  which this change does not touch.
+- **Superpowers plugin.** How to install the plugin enabled in `.claude/settings.json`.
+  `.claude/settings.json` itself stays.
+
+Conventions keeps only the worktree rule (answer 2).
