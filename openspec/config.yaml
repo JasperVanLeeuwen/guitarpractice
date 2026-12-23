@@ -31,3 +31,17 @@ skillsScope: project
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+
+context: |
+  Planning artifacts live only in openspec/changes/<name>/. Do not create separate
+  Superpowers design docs or plans (docs/superpowers/); tasks.md is the implementation plan.
+
+operations:
+  apply:
+    guidance:
+      - Use superpowers:test-driven-development for each task where the code is testable.
+      - Use superpowers:systematic-debugging for any bug or failure before proposing a fix.
+      - Use superpowers:verification-before-completion before checking off a task.
+  archive:
+    guidance:
+      - Run superpowers:requesting-code-review and resolve findings before archiving.

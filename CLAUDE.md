@@ -14,6 +14,15 @@ python -m http.server
 
 Because `app.js` uses `type="module"` (for the smplr import), it must be served over HTTP — `file://` will hit CORS errors in most browsers.
 
+## Workflow: OpenSpec + Superpowers
+
+OpenSpec owns *what* gets built; Superpowers supplies execution discipline for *how*. These rules override the default Superpowers flow.
+
+- **Planning lives only in OpenSpec.** Feature/behavior work goes through `openspec-explore` → `openspec-propose` → `openspec-apply-change` → `openspec-archive-change`. Artifacts live in `openspec/changes/<name>/`. Do not create `docs/superpowers/` specs or plans, and do not run `superpowers:writing-plans`, `superpowers:executing-plans` or `superpowers:subagent-driven-development` for OpenSpec changes — `tasks.md` is the plan.
+- **Brainstorming feeds the proposal.** `superpowers:brainstorming` may be used as a thinking aid, but its outcome goes into the OpenSpec proposal/design rather than a separate design doc.
+- **During `openspec-apply-change`:** use `superpowers:test-driven-development` per task where the code is testable, `superpowers:systematic-debugging` for any failure, and `superpowers:verification-before-completion` before checking off a task.
+- **Before archiving:** run `superpowers:requesting-code-review` and resolve findings; `superpowers:finishing-a-development-branch` handles merge/PR.
+
 ## Architecture
 
 Everything lives in three files: `index.html` (structure), `styles.css` (design + animations), `app.js` (all logic).
