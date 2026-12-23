@@ -25,13 +25,15 @@ The live app is two files: `index.html` (markup, inline `<style>`, and an inline
 
 ### engine.js
 
-Exports `NOTES`, `PROGRESSION_TYPES`, `buildProgression()` and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat` and `chord` events (the engine also emits `pianoStatus`, which the view does not use) and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
+Exports `NOTES`, `PROGRESSION_TYPES`, `buildProgression()`, the Random-mode helpers (`RANDOM_FORM_ID`, `DIATONIC_CHORDS`, `buildRandomPool()`, `pickRandomChord()`) and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat` and `chord` events (the engine also emits `pianoStatus`, which the view does not use) and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
 
 **Music theory** — `NOTES` (12 chromatic notes) and `PROGRESSION_TYPES` (each step is semitone offset + chord quality + Roman numeral). `buildProgression(typeId, keyIndex)` computes chord names on the fly from intervals; nothing is hardcoded per key.
 
+**Random mode** — selected as form id `'random'` (`RANDOM_FORM_ID`), which is not in `PROGRESSION_TYPES`. `buildRandomPool(keyIndex, qualities)` filters `DIATONIC_CHORDS` (the major key's chords, in staff order, degrees with seventh suffix) by `state.randomQualities` and returns the same shape as `buildProgression()`. `selectedProgression()` gives the pool or the fixed form for the current selection; use it instead of calling `buildProgression()` with the selection.
+
 **Timing engine** — Web Audio lookahead scheduler: `setInterval` fires every 25 ms and `_scheduler()` looks 100 ms ahead. `_scheduleClick()` places metronome oscillators at exact `AudioContext` times; `_onBeatVisual()` is queued with `setTimeout` for the same beat time. Each queued beat carries the run id (`_runId`, changed by `start()` and `stop()`) and is dropped if the run has ended, so Stop takes effect immediately.
 
-**Chord advancement** — `_onBeatVisual` → `_transitionToNextChord` → `_advanceChord`. Chord changes happen on beat 0 of every Nth measure (`measuresPerChord`); `measureCount` counts downbeats. `peekUpcoming()` returns the chord `_advanceChord()` will move to next; keep the two in sync.
+**Chord advancement** — `_onBeatVisual` → `_transitionToNextChord` → `_advanceChord`. Chord changes happen on beat 0 of every Nth measure (`measuresPerChord`); `measureCount` counts downbeats. `peekUpcoming()` returns the chord `_advanceChord()` will move to next; keep the two in sync. In Random mode the next chord is drawn once, lazily by `peekUpcoming()`, into `_randomNext` (never the chord playing now, `_lastChord`) and `_advanceChord()` plays exactly that; `selectProgression()`, `toggleRandomQuality()` and `stop()` clear it, `start()` keeps it so a run begins with the previewed chord. Tests replace `engine.random` (default `Math.random`).
 
 **Piano playback** — `SplendidGrandPiano` from [smplr](https://github.com/danigb/smplr), loaded with a dynamic `import()` from jsDelivr by `_initPiano()` on first use (Piano toggled on, or Play with piano on). `_playChord()` parses the chord name (root + quality suffix), maps the quality to intervals via `CHORD_INTERVALS`, builds MIDI notes from C3 (MIDI 48) and calls `piano.start()` with a duration of one chord window.
 

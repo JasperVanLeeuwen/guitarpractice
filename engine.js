@@ -82,6 +82,48 @@ export function buildProgression(typeId, keyIndex) {
   };
 }
 
+// Random mode is selected as this form id. It is not in PROGRESSION_TYPES, so the fixed-form
+// list (and "Roll the dice", which picks from it) stays as it is.
+export const RANDOM_FORM_ID = 'random';
+
+// The chords Random mode can play in a major key, in staff order (a triad before its seventh
+// chord). Degree labels carry the seventh suffix so that, say, V and V7 look different.
+// The diminished vii is left out.
+export const DIATONIC_CHORDS = [
+  { semitones: 0, quality: '',     degree: 'I'      },
+  { semitones: 0, quality: 'maj7', degree: 'Imaj7'  },
+  { semitones: 2, quality: 'm',    degree: 'ii'     },
+  { semitones: 2, quality: 'm7',   degree: 'iim7'   },
+  { semitones: 4, quality: 'm',    degree: 'iii'    },
+  { semitones: 4, quality: 'm7',   degree: 'iiim7'  },
+  { semitones: 5, quality: '',     degree: 'IV'     },
+  { semitones: 5, quality: 'maj7', degree: 'IVmaj7' },
+  { semitones: 7, quality: '',     degree: 'V'      },
+  { semitones: 7, quality: '7',    degree: 'V7'     },
+  { semitones: 9, quality: 'm',    degree: 'vi'     },
+  { semitones: 9, quality: 'm7',   degree: 'vim7'   },
+];
+
+// The chords Random mode can play for a key and a set of qualities, in the same shape as
+// buildProgression(), so the chord event, the staff and the Show toggle work unchanged.
+export function buildRandomPool(keyIndex, qualities) {
+  const steps = DIATONIC_CHORDS.filter(s => qualities.includes(s.quality));
+  return {
+    name:    'Random',
+    key:     NOTES[keyIndex],
+    chords:  steps.map(s => NOTES[(keyIndex + s.semitones) % 12] + s.quality),
+    degrees: steps.map(s => s.degree),
+    random:  true,
+  };
+}
+
+// A chord name picked uniformly from the pool, other than `exclude` (the chord playing now),
+// so the same chord never comes twice in a row. A one-chord pool always returns its chord.
+export function pickRandomChord(pool, exclude, rand = Math.random) {
+  const choices = pool.chords.length > 1 ? pool.chords.filter(c => c !== exclude) : pool.chords;
+  return choices[Math.floor(rand() * choices.length)];
+}
+
 const AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
 
 export class ChordEngine {
@@ -96,6 +138,7 @@ export class ChordEngine {
       metronomeEnabled: false,
       chordsHidden: false,
       pianoEnabled: false,
+      randomQualities: ['', 'm', '7'],
     };
     this.audioCtx = null;
     this.scheduler = null;
@@ -107,6 +150,12 @@ export class ChordEngine {
     this.measureCount = 0;
     this.currentProgression = null;
     this.currentChordIndex = -1;
+    // Random mode: the chord name drawn for the next change (null until someone asks), the chord
+    // playing now (null when stopped), and how many chords this run has played.
+    this.random = Math.random;
+    this._randomNext = null;
+    this._lastChord = null;
+    this.playedCount = 0;
     this.piano = null;
     this.pianoReady = false;
     this.pianoLoading = false;
@@ -122,6 +171,11 @@ export class ChordEngine {
 
   emit(event, payload) {
     (this.listeners[event] || []).forEach(fn => fn(payload));
+  }
+
+  // The name of the chord playing now, or null when stopped or before the first change.
+  get currentChord() {
+    return this._lastChord;
   }
 
   setBpm(bpm) {
@@ -152,6 +206,7 @@ export class ChordEngine {
         roman: v,
         index: this.currentChordIndex,
         progression: c,
+        count: this.playedCount,
         transition: false,
       });
     }
@@ -165,12 +220,32 @@ export class ChordEngine {
     }
   }
 
+  // Switches one Random-mode chord quality on or off. The last one stays on; `state` is emitted
+  // either way, so the view re-syncs a chip it toggled.
+  toggleRandomQuality(q) {
+    const qs = this.state.randomQualities;
+    if (!qs.includes(q)) this.state.randomQualities = [...qs, q];
+    else if (qs.length > 1) this.state.randomQualities = qs.filter(x => x !== q);
+    // redraw the upcoming chord from the new pool; tapping the last quality changes nothing
+    if (this.state.randomQualities !== qs) this._randomNext = null;
+    this.emit('state', this.state);
+  }
+
+  // The progression of the current selection: the Random pool, or the fixed form in the key.
+  selectedProgression() {
+    const { progressionTypeId, keyIndex, randomQualities } = this.state;
+    return progressionTypeId === RANDOM_FORM_ID
+      ? buildRandomPool(keyIndex, randomQualities)
+      : buildProgression(progressionTypeId, keyIndex);
+  }
+
   selectProgression(typeId, keyIndex) {
     this.state.progressionTypeId = typeId;
     this.state.keyIndex = keyIndex;
+    this._randomNext = null;   // redraw the upcoming chord from the new selection
     this.emit('state', this.state);
     if (this.state.isRunning) {
-      this.currentProgression = buildProgression(typeId, keyIndex);
+      this.currentProgression = this.selectedProgression();
       this.currentChordIndex = -1;
       this.measureCount = 0;
       this.emit('chord', {
@@ -245,6 +320,21 @@ export class ChordEngine {
   // The chord _advanceChord() will move to at the next chord change.
   // Keep the two in sync: if one changes how the next chord is picked, so must the other.
   peekUpcoming() {
+    if (this.state.progressionTypeId === RANDOM_FORM_ID) {
+      // A random next chord can't be worked out twice, so it is drawn once, on the first ask,
+      // and kept until _advanceChord() plays it or the selection changes. Asking again returns
+      // the same chord. The pool is always the current selection's, so a key or quality change
+      // reaches the next chord change; excluding by name keeps "no chord twice in a row" right
+      // across such a change.
+      const p = this.selectedProgression();
+      if (!this._randomNext || !p.chords.includes(this._randomNext)) {
+        this._randomNext = pickRandomChord(p, this._lastChord, this.random);
+      }
+      const index  = p.chords.indexOf(this._randomNext);
+      const chord  = p.chords[index];
+      const degree = p.degrees[index];
+      return { label: this.state.chordsHidden ? degree : chord, chord, degree, index };
+    }
     // When stopped, start() will begin from the selection. stop() clears currentProgression and
     // the run id keeps late beats from rebuilding it; ignoring it here is only a safety net.
     const live = this.state.isRunning ? this.currentProgression : null;
@@ -257,15 +347,22 @@ export class ChordEngine {
     return { label: this.state.chordsHidden ? degree : chord, chord, degree, index };
   }
 
-  // Keep in sync with peekUpcoming().
+  // Keep in sync with peekUpcoming(). In Random mode it plays what peekUpcoming() drew.
   _advanceChord() {
-    if (!this.currentProgression) {
+    if (this.state.progressionTypeId === RANDOM_FORM_ID) {
+      const up = this.peekUpcoming();
+      this.currentProgression = this.selectedProgression();
+      this.currentChordIndex = up.index;
+      this._randomNext = null;
+    } else if (!this.currentProgression) {
       this.currentProgression = buildProgression(this.state.progressionTypeId, this.state.keyIndex);
       this.currentChordIndex = 0;
     } else {
       this.currentChordIndex = (this.currentChordIndex + 1) % this.currentProgression.chords.length;
     }
-    return this.currentProgression.chords[this.currentChordIndex];
+    this._lastChord = this.currentProgression.chords[this.currentChordIndex];
+    this.playedCount++;
+    return this._lastChord;
   }
 
   _transitionToNextChord() {
@@ -277,6 +374,7 @@ export class ChordEngine {
       roman:   this.state.chordsHidden,
       index:   this.currentChordIndex,
       progression: p,
+      count:   this.playedCount,
       transition: true,
     });
   }
@@ -302,6 +400,9 @@ export class ChordEngine {
     this.currentProgression = null;
     this.currentChordIndex = -1;
     this.measureCount = 0;
+    // _randomNext is kept: in Random mode the run starts with the chord previewed before Play.
+    this._lastChord = null;
+    this.playedCount = 0;
     this.nextBeatTime = this.audioCtx.currentTime + 0.05;
     this.scheduler = setInterval(() => this._scheduler(), 25);
     this.state.isRunning = true;
@@ -315,6 +416,8 @@ export class ChordEngine {
     this.state.isRunning = false;
     this.currentProgression = null;
     this.currentChordIndex = -1;
+    this._lastChord = null;
+    this._randomNext = null;   // a fresh draw for the next run, previewed while stopped
     this.emit('state', this.state);
     this.emit('beat', { beat: -1, beatsPerMeasure: this.state.beatsPerMeasure });
     this.emit('chord', { chord: null, index: -1, progression: null, transition: false });

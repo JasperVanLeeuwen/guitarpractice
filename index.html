@@ -264,6 +264,9 @@
     border-radius:2px;
   }
   .staff-bar.current .chord{color:var(--stamp)}
+  /* Random mode lists up to 12 chords: let the bars wrap instead of overflowing */
+  .progression-staff.random{flex-wrap:wrap;row-gap:18px}
+  .progression-staff.random .staff-bar{flex:1 0 auto;min-width:84px;padding:0 10px}
 
   /* beat indicator under staff: ink dots */
   .beat-ink{
@@ -400,6 +403,7 @@
     letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faded);
   }
   .chooser .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .chooser .row[hidden]{display:none}
   .chooser .row .name{
     font-family:'Caveat',cursive;font-size:18px;color:var(--ink);font-weight:700;
     margin-right:6px;line-height:1;width:40px;
@@ -645,6 +649,9 @@
           <div class="row" id="rb-key-row">
             <span class="name">Key</span>
           </div>
+          <div class="row" id="rb-quality-row" hidden>
+            <span class="name">Chords</span>
+          </div>
         </div>
         <button class="roll-btn" id="rb-random">↻ Roll the dice</button>
       </footer>
@@ -656,7 +663,7 @@
   </div>
 
 <script type="module">
-  import { ChordEngine, PROGRESSION_TYPES, NOTES, buildProgression } from './engine.js';
+  import { ChordEngine, PROGRESSION_TYPES, NOTES, RANDOM_FORM_ID } from './engine.js';
 
   const engine = new ChordEngine();
 
@@ -682,6 +689,10 @@
   const typeRow    = document.getElementById('rb-type-row');
   const keyRow     = document.getElementById('rb-key-row');
   const randomBtn  = document.getElementById('rb-random');
+  const qualityRow = document.getElementById('rb-quality-row');
+
+  // Random-mode chord qualities: engine quality suffix → chip label
+  const QUALITY_CHIPS = [['', 'maj'], ['m', 'min'], ['7', '7'], ['maj7', 'maj7'], ['m7', 'm7']];
 
   // tempo marks: 40, 60, 80, 100, 120, 140, 160, 180, 200
   (function(){
@@ -718,10 +729,14 @@
 
   function rebuildStaff(){
     staffEl.innerHTML='';
-    const prog = buildProgression(engine.state.progressionTypeId, engine.state.keyIndex);
+    const prog = engine.selectedProgression();
+    staffEl.classList.toggle('random', !!prog.random);
+    // keep the highlight on the chord playing now (a rebuild happens on every setting change)
+    const playing = engine.state.isRunning ? engine.currentChord : null;
     prog.chords.forEach((c,i)=>{
       const bar = document.createElement('div');
       bar.className='staff-bar';
+      if (c === playing) bar.classList.add('current');
       bar.innerHTML = `<span class="num">${i+1}</span>
                        <span class="chord">${c}</span>
                        <span class="degree">${prog.degrees[i]}</span>`;
@@ -752,6 +767,20 @@
       if (t.id === engine.state.progressionTypeId) b.classList.add('on');
       b.addEventListener('click', ()=> engine.selectProgression(t.id, engine.state.keyIndex));
       typeRow.appendChild(b);
+    });
+    const r = document.createElement('button');
+    r.className='ink-chip';
+    r.textContent = 'Random';
+    r.dataset.type = RANDOM_FORM_ID;
+    r.addEventListener('click', ()=> engine.selectProgression(RANDOM_FORM_ID, engine.state.keyIndex));
+    typeRow.appendChild(r);
+    QUALITY_CHIPS.forEach(([q, label])=>{
+      const b = document.createElement('button');
+      b.className='ink-chip';
+      b.textContent = label;
+      b.dataset.quality = q;
+      b.addEventListener('click', ()=> engine.toggleRandomQuality(q));
+      qualityRow.appendChild(b);
     });
     NOTES.forEach((n,i)=>{
       const b = document.createElement('button');
@@ -806,6 +835,8 @@
     if (beatsEl.children.length !== s.beatsPerMeasure) rebuildBeats(s.beatsPerMeasure);
     typeRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', c.dataset.type === s.progressionTypeId));
     keyRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', +c.dataset.key === s.keyIndex));
+    qualityRow.hidden = s.progressionTypeId !== RANDOM_FORM_ID;
+    qualityRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', s.randomQualities.includes(c.dataset.quality)));
     rebuildStaff();
     if (!s.isRunning){
       swapRun++;
@@ -826,12 +857,21 @@
     });
   });
 
-  engine.on('chord', ({chord, roman, progression, index, transition})=>{
+  engine.on('chord', ({chord, roman, progression, index, count, transition})=>{
     if (progression){
       progName.textContent = progression.name;
       keyName.textContent = `in ${progression.key}`;
-      staffEl.querySelectorAll('.staff-bar').forEach((b,i)=> b.classList.toggle('current', i===index));
-      if (index >= 0) barCounter.textContent = `bar ${index+1}/${progression.chords.length}`;
+      // index -1 (selection changed while running): rebuildStaff() has already highlighted
+      // the chord that is still playing, if the new staff has it
+      if (index >= 0){
+        // by name, not position: after a mid-run quality toggle the staff already shows the new
+        // pool while the event's index still points into the pool the chord was played from
+        const playing = progression.chords[index];
+        staffEl.querySelectorAll('.staff-bar').forEach(b=> b.classList.toggle('current', b.querySelector('.chord').textContent === playing));
+        barCounter.textContent = progression.random
+          ? `chord ${count}`
+          : `bar ${index+1}/${progression.chords.length}`;
+      }
     }
     // upcoming chord changes together with the big chord: in its swap timeout, or right now
     if (!transition) renderUpcoming();

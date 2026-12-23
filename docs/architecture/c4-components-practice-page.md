@@ -44,12 +44,15 @@ C4Component
   next chords are written.
 - **ChordEngine** holds the single `state` object and moves to the next chord on beat 0 of every Nth
   bar (`measuresPerChord`). `peekUpcoming()` must return the chord `_advanceChord()` moves to next.
+  In Random mode (form id `'random'`) the next chord is drawn once, by `peekUpcoming()`, and
+  `_advanceChord()` plays that drawn chord.
 - **Beat scheduler** is the `_scheduler()` / `_scheduleClick()` / `_onBeatVisual()` part of
   `ChordEngine`: a 25 ms `setInterval` looks 100 ms ahead, places clicks at exact `AudioContext` times
   and queues a beat callback for the same time. Each queued beat carries the run id, so beats queued
   before Stop are dropped.
-- **Music theory** is `NOTES`, `PROGRESSION_TYPES`, `buildProgression()` and `CHORD_INTERVALS`. Chord
-  names are computed from intervals; nothing is stored per key.
+- **Music theory** is `NOTES`, `PROGRESSION_TYPES`, `buildProgression()` and `CHORD_INTERVALS`, plus
+  the Random-mode pool: `DIATONIC_CHORDS`, `buildRandomPool()` and `pickRandomChord()`. Chord names
+  are computed from intervals; nothing is stored per key.
 - **Piano player** is `_initPiano()` / `_playChord()`: smplr's `SplendidGrandPiano` is imported the
   first time the piano is needed, and each chord is held for one chord window.
 - `ChordEngine` also emits `pianoStatus` while the piano loads; the view does not listen for it.

@@ -2,7 +2,7 @@
 
 > This project is completely vibe-coded.
 
-A progressive web app for practising guitar chord changes. Pick a progression and a key, set a tempo, and the app shows the chord to play now and the one coming next, changing on the downbeat. It can click along and play each chord on a piano.
+A progressive web app for practising guitar chord changes. Pick a progression (or random chords) and a key, set a tempo, and the app shows the chord to play now and the one coming next, changing on the downbeat. It can click along and play each chord on a piano.
 
 ## Running it
 
@@ -31,9 +31,9 @@ On a phone, use "Add to Home Screen" to install it as a standalone app. The app 
 
 ### Chord display
 - The current chord, large, with a short animation at each change.
-- The **next** chord beside it, smaller, so you can get ready for the change. Before you press Play it shows the first chord of the selected progression.
+- The **next** chord beside it, smaller, so you can get ready for the change. Before you press Play it shows the chord you will start with: the first chord of the selected progression, or in Random mode the first random chord.
 - **Show** — chord names (Dm7, G7, …) or Roman numeral degrees (ii, V, …).
-- The progression written out as a staff of bars, with the current bar highlighted and a bar counter.
+- The progression written out as a staff of bars, with the current bar highlighted and a bar counter. In Random mode the staff lists the chords that can come up and the counter shows how many chords you have played.
 
 ### Progressions
 - **10 forms:**
@@ -49,7 +49,14 @@ On a phone, use "Add to Home Screen" to install it as a standalone app. The app 
   - `i–VI–III–VII` — natural minor cycle
 - **All 12 keys** — C C# D Eb E F F# G Ab A Bb B. Chord names are worked out from intervals, so every form works in every key.
 - Changing the form or key while playing takes effect at the next chord change; the next-chord display updates straight away.
-- **Roll the dice** picks a random form and key.
+- **Roll the dice** picks a random form and key (always one of the fixed forms).
+
+### Random chords
+- **Random** in the Form row plays a random chord at every change instead of a fixed progression.
+- The chords come from the selected (major) key, so the Key row and the degree display keep working: in C, for example, C, Dm, Em, F, G, G7 and Am.
+- **Chords** — a row of chips, shown in Random mode, to choose which chord types come up: maj, min, 7, maj7, m7 (default maj, min and 7; at least one stays on).
+- The same chord never comes twice in a row, and the **next** chord is always the one that will be played. Changing the key or the chord types while playing takes effect at the next change.
+- In degree notation, seventh chords keep their suffix (V7, Imaj7, iim7).
 
 ## Files
 
