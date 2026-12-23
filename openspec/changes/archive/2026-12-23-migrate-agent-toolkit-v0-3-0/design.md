@@ -200,3 +200,7 @@ removed. They are dropped on purpose and are not stated elsewhere in `AGENTS.md`
   `.claude/settings.json` itself stays.
 
 Conventions keeps only the worktree rule (answer 2).
+
+After the review, the owner had a one-line note restored under `AGENTS.md` Commands, next to the
+`check` command: `.claude/settings.json` enables only Superpowers, and pasting the toolkit's whole
+settings snippet would load the toolkit's skills twice.
