@@ -734,6 +734,8 @@
   // Read at the moment of rendering, so a change made mid-animation is never overwritten.
   // During the 180 ms chord swap the engine has already advanced, so hold off until the swap renders it.
   let swapPending = false;
+  // Changes whenever the stopped state is rendered, so a swap that began before Stop doesn't write its chord over '–'.
+  let swapRun = 0;
   function renderUpcoming(){
     if (swapPending) return;
     const up = engine.peekUpcoming();
@@ -805,14 +807,16 @@
     typeRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', c.dataset.type === s.progressionTypeId));
     keyRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', +c.dataset.key === s.keyIndex));
     rebuildStaff();
-    renderUpcoming();
     if (!s.isRunning){
+      swapRun++;
+      swapPending = false;
       chordEl.textContent='–';
-      chordEl.classList.remove('roman');
+      chordEl.classList.remove('roman', 'exiting', 'entering');
       barCounter.textContent='·';
       staffEl.querySelectorAll('.staff-bar').forEach(b=>b.classList.remove('current'));
       beatsEl.querySelectorAll('.ink-dot').forEach(d=>d.classList.remove('on','downbeat'));
     }
+    renderUpcoming();
   });
 
   engine.on('beat', ({beat})=>{
@@ -835,7 +839,9 @@
     if (transition){
       swapPending = true;
       chordEl.classList.add('exiting');
+      const run = swapRun;
       setTimeout(()=>{
+        if (run !== swapRun) return;
         swapPending = false;
         renderUpcoming();
         // same chord as the event, in the notation that's selected now (Show may have changed mid-swap)

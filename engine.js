@@ -99,6 +99,9 @@ export class ChordEngine {
     };
     this.audioCtx = null;
     this.scheduler = null;
+    // Changes on every start() and stop(). A beat queued by _scheduler() carries the id of the
+    // run that queued it and is dropped if that run has ended, so Stop takes effect at once.
+    this._runId = 0;
     this.nextBeatTime = 0;
     this.currentBeat = 0;
     this.measureCount = 0;
@@ -228,7 +231,8 @@ export class ChordEngine {
     osc.start(time); osc.stop(time + 0.04);
   }
 
-  _onBeatVisual(beat) {
+  _onBeatVisual(beat, runId) {
+    if (runId !== this._runId) return;
     this.emit('beat', { beat, beatsPerMeasure: this.state.beatsPerMeasure });
     if (beat === 0) {
       if (this.measureCount % this.state.measuresPerChord === 0) {
@@ -241,8 +245,8 @@ export class ChordEngine {
   // The chord _advanceChord() will move to at the next chord change.
   // Keep the two in sync: if one changes how the next chord is picked, so must the other.
   peekUpcoming() {
-    // When stopped, start() will begin from the selection. Ignore currentProgression then:
-    // a beat queued just before stop() can still fire and rebuild it.
+    // When stopped, start() will begin from the selection. stop() clears currentProgression and
+    // the run id keeps late beats from rebuilding it; ignoring it here is only a safety net.
     const live = this.state.isRunning ? this.currentProgression : null;
     const p = live ?? buildProgression(this.state.progressionTypeId, this.state.keyIndex);
     const index = (live && this.currentChordIndex >= 0)
@@ -279,10 +283,11 @@ export class ChordEngine {
 
   _scheduler() {
     const lookAhead = 0.1;
+    const runId = this._runId;
     while (this.nextBeatTime < this.audioCtx.currentTime + lookAhead) {
       const delay = Math.max(0, (this.nextBeatTime - this.audioCtx.currentTime) * 1000);
       const beat = this.currentBeat;
-      setTimeout(() => this._onBeatVisual(beat), delay);
+      setTimeout(() => this._onBeatVisual(beat, runId), delay);
       if (this.state.metronomeEnabled) this._scheduleClick(this.nextBeatTime, this.currentBeat === 0);
       this.nextBeatTime += 60 / this.state.bpm;
       this.currentBeat = (this.currentBeat + 1) % this.state.beatsPerMeasure;
@@ -292,6 +297,7 @@ export class ChordEngine {
   start() {
     this._ensureAudio();
     if (this.state.pianoEnabled) this._initPiano();
+    this._runId++;
     this.currentBeat = 0;
     this.currentProgression = null;
     this.currentChordIndex = -1;
@@ -305,6 +311,7 @@ export class ChordEngine {
   stop() {
     clearInterval(this.scheduler);
     this.scheduler = null;
+    this._runId++;
     this.state.isRunning = false;
     this.currentProgression = null;
     this.currentChordIndex = -1;

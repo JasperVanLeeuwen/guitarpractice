@@ -1,4 +1,4 @@
-const CACHE = 'chord-practice-v4';
+const CACHE = 'chord-practice-v5';
 const ASSETS = [
   './',
   './index.html',
