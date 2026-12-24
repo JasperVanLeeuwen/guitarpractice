@@ -50,7 +50,7 @@ Rules for every task:
 - [x] 7.1 Copy `<toolkit>/templates/consumer/hooks/pre-push` over `.githooks/pre-push` (README, "The hook"); verify `git ls-files -s .githooks/pre-push` shows mode `100755`, the file is LF, the diff is the header comment only, and running the hook with `AGENT_TOOLKIT` set for that one command exits 0
 - [x] 7.2 Run `python <toolkit>/agent-toolkit.py check`; verify exit 0 and keep the output
 - [x] 7.3 Run `node --test`; verify 50 pass, 0 fail
-- [x] 7.4 Commit the upgrade as one change (manifest, lock, `AGENTS.md`, generated skills and roles, the hook, `.claude/settings.json` if changed, this change's folder); verify `git status --short` is clean and `git show --stat HEAD` lists only those paths, with no CI workflow file
+- [x] 7.4 Commit the upgrade as one change (manifest, lock, `AGENTS.md`, generated skills and roles, the hook, `.claude/settings.json` if changed, this change's folder); verify `git status --short` is clean and `git show --stat HEAD` lists only those paths, with no CI workflow file. The evidence from group 8 and its ticks follow in a separate commit that touches only this change's folder
 
 ## 8. Verify nothing was lost
 
@@ -67,3 +67,18 @@ Rules for every task:
   change adds no shell calls, dependencies or permissions, and the hook changes only in a comment.
 - Archive the change on the branch only when the owner approves; merge and push only when the
   owner asks.
+- Reviewed 2026-12-24 (`reviewer`): ready after fixes, nothing blocking. Fixed:
+  - the four should-fix findings: the hook line's `.githooks/` check and worktree fix, the full
+    re-register steps in the Claude settings line, recording this machine's tag registration,
+    and stale "Open question" text;
+  - the four nits: the fresh clone's line endings, the Worktrees sentence, the settings line
+    saying it is a copy, and the evidence commit noted in 7.4.
+- The owner's per-machine steps, outside this change and outside the worktree:
+  - Register `superpowers-dev` again at the commit: `claude plugin marketplace remove
+    superpowers-dev` (this also uninstalls its plugins), then trust the folder or run
+    `claude plugin marketplace add obra/superpowers#522986dabe61efd8bee711a6ffe30df679cf6195`,
+    then `claude plugin install superpowers@superpowers-dev`. This machine is still registered
+    at `v7.1.0`.
+  - Keep a toolkit clone at the pinned ref outside the session scratch folder, for example
+    `%USERPROFILE%\agent-toolkit-v0.5.1`, and set `AGENT_TOOLKIT` to its `agent-toolkit.py`.
+  - Optionally set `core.hooksPath` to the relative `.githooks`; it is absolute here.

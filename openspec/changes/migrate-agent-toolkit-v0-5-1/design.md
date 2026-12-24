@@ -76,17 +76,21 @@ Unchanged except `ref`, which `upgrade` sets:
 | --- | --- |
 | New items | None in v0.5.0 or v0.5.1 |
 | The hook | v0.5.0 changed `templates/consumer/hooks/pre-push` (header comment only). The README says to copy it again, so `.githooks/pre-push` is replaced with the v0.5.1 template, keeping LF and mode `100755` |
-| Claude settings | The repository pasted the Superpowers snippet. v0.5.0's `settings-recommended.json` pins the marketplace to commit `522986dabe61efd8bee711a6ffe30df679cf6195` (tag `v7.1.0`) instead of the tag. See Open question 2 |
+| Claude settings | The repository pasted the Superpowers snippet. v0.5.0's `settings-recommended.json` pins the marketplace to commit `522986dabe61efd8bee711a6ffe30df679cf6195` (tag `v7.1.0`) instead of the tag. Taken: answer 2a |
 | Your own notes | `AGENTS.md` Commands lists the generated files by hand ("The generated files (the managed block below, `.agents/toolkit.lock.json`, `.claude/skills/c4-architecture/`, …) are changed in the toolkit…"). Replace the list with: the managed block below and the files listed in `.agents/toolkit.lock.json` are generated. The rest of the line stays |
 
 ### The repository's own sections against v0.5.1
 
 - **Conventions, Worktrees.** It stays: it is the "Conventions name another place" case that the
-  v0.5.1 `git` fragment now defers to. Its second sentence ("This differs from the Git section
-  below, which places them outside the repository folder") is still true of the fragment's
-  default, so it stays as written.
-- **Commands, Claude settings.** It names `v7.1.0`. It changes only if Open question 2 changes
-  the pin, and then it names the commit and its tag.
+  v0.5.1 `git` fragment now defers to. Its second sentence now reads "This differs from the Git
+  section's default below", because the fragment itself defers to Conventions (review nit).
+- **Commands, Claude settings.** Rewritten for answer 2a: it names the commit and its tag, the
+  Claude Code minimum, the one-time install, and how to move a machine registered at the tag
+  (remove, register again, install the plugin again). It also says the file is a copy of the
+  pinned release's snippet, which `check` does not watch.
+- **Commands, Pre-push hook.** Brought in line with the v0.5.x guide: a worktree without the
+  hook gets `main` merged in or `check` run by hand, and `.githooks/` joins the files to look at
+  before pushing someone else's branch (review finding).
 - **The new `workflow` owner-review rule** matches the request ("Stop and wait for my approval
   before merging, pushing, archiving…"). Nothing in the repository's sections contradicts it.
 - **Superpowers.** The fragment covers how the skills are used. The repository's sections hold no
@@ -121,7 +125,8 @@ practice app.
   owner can approve in advance ("merge when the review passes").
 - [Pinning Superpowers to a commit needs Claude Code v2.1.324 or later on every machine; a
   machine that registered `superpowers-dev` at the tag keeps that registration until it is
-  removed and added again] → Open question 2. This machine has 2.1.357.
+  removed and added again] → Answer 2a. This machine has 2.1.357, but its `superpowers-dev`
+  registration is still at `v7.1.0`: re-registering is the owner's per-machine step.
 - [The toolkit clone sits in a session scratch folder that may be cleared] → It is only needed
   for this change's `upgrade` and `check`. `AGENTS.md` already says to keep a clone at the
   pinned release for the hook (for example `%USERPROFILE%\agent-toolkit-v0.5.1`); making one is
