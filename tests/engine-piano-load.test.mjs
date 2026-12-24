@@ -69,3 +69,91 @@ test('a piano that fails to load stays off and reports an error', async t => {
   assert.equal(e.pianoReady, false);
   assert.equal(warn.mock.callCount(), 1, 'the failure is logged once');
 });
+
+// openspec show-piano-loading: a failed piano switches itself off, so the Piano toggle (which
+// follows state.pianoEnabled) shows off when the failure message appears.
+test('a piano that fails to load switches the piano off before reporting the error', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const { e, smplr } = engineWithFakeSmplr(t);
+  const log = [];
+  e.on('state', s => log.push({ state: s.pianoEnabled }));
+  e.on('pianoStatus', s => log.push({ status: s }));
+  const loading = e.setPianoEnabled(true);
+  smplr.rejectReady(new Error('samples unreachable'));
+  await loading;
+
+  assert.equal(e.state.pianoEnabled, false);
+  assert.deepEqual(log.slice(-2), [
+    { state: false },
+    { status: { ready: false, loading: false, error: true } },
+  ], 'the piano is switched off, then the error is reported');
+});
+
+// A smplr stand-in where each SplendidGrandPiano call makes its own instrument, whose `ready`
+// rejects or resolves in the order given, so a second attempt can succeed after a failure.
+function smplrWithOutcomes(outcomes) {
+  const instruments = [];
+  const SplendidGrandPiano = () => {
+    const ok = outcomes[instruments.length];
+    const started = [];
+    const ready = ok ? Promise.resolve() : Promise.reject(new Error('samples unreachable'));
+    ready.catch(() => {});  // handled by the engine; keep Node from reporting it first
+    const instrument = { ready, started, start: ({ note }) => { started.push(note); return () => {}; }, stop() {} };
+    instruments.push(instrument);
+    return instrument;
+  };
+  return { module: { SplendidGrandPiano }, instruments };
+}
+
+test('switching the piano on again after its samples failed loads it again', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const { e, statuses } = engineWithFakeSmplr(t);
+  const smplr = smplrWithOutcomes([false, true]);
+  e.loadSmplr = async () => smplr.module;
+
+  await e.setPianoEnabled(true);
+  await e.setPianoEnabled(true);
+
+  assert.equal(smplr.instruments.length, 2, 'a second instrument is made for the retry');
+  assert.deepEqual(statuses, [
+    { ready: false, loading: true },
+    { ready: false, loading: false, error: true },
+    { ready: false, loading: true },
+    { ready: true, loading: false },
+  ]);
+  assert.equal(e.pianoReady, true);
+
+  e.start();
+  await playBeat(e);  // ii–V–I in C: the Dm7 downbeat
+  assert.deepEqual(smplr.instruments[1].started, [50, 53, 57, 60], 'Dm7 sounds on the second instrument');
+});
+
+// This retry already worked before show-piano-loading (no instrument was kept when the import
+// failed); the test keeps it working. Whether a real browser retries a failed import() is checked
+// by hand (tasks.md 3.1, 3.2).
+test('switching the piano on again after the library failed to download loads it again', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const { e, statuses } = engineWithFakeSmplr(t);
+  const smplr = smplrWithOutcomes([true]);
+  let imports = 0;
+  e.loadSmplr = async () => {
+    if (imports++ === 0) throw new TypeError('Failed to fetch dynamically imported module');
+    return smplr.module;
+  };
+
+  await e.setPianoEnabled(true);
+  await e.setPianoEnabled(true);
+
+  assert.equal(imports, 2, 'the library is imported again');
+  assert.deepEqual(statuses, [
+    { ready: false, loading: true },
+    { ready: false, loading: false, error: true },
+    { ready: false, loading: true },
+    { ready: true, loading: false },
+  ]);
+  assert.equal(e.pianoReady, true);
+
+  e.start();
+  await playBeat(e);
+  assert.deepEqual(smplr.instruments[0].started, [50, 53, 57, 60], 'Dm7 sounds on the piano');
+});
