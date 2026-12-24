@@ -40,5 +40,5 @@
 - Get a review (`reviewer` role) and fix the blocking findings.
 - Stop for the owner's approval before archiving, merging or pushing.
 - Archive the change on the branch, then merge when the owner asks.
-- Follow-up change, not part of this one: call `SplendidGrandPiano(ctx)` instead of the deprecated
-  `new SplendidGrandPiano(ctx)`.
+- Follow-up change, not part of this one: call `SplendidGrandPiano(ctx)` and await `.ready`, in place
+  of the deprecated `new SplendidGrandPiano(ctx)` and `.load`.

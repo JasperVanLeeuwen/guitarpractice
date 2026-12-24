@@ -1,5 +1,7 @@
 // Third-party code loaded from jsDelivr must name an exact version (AGENTS.md, Dependencies:
 // "Pin and lock"), so a new release cannot reach players until someone upgrades it on purpose.
+// Covers literal https://cdn.jsdelivr.net/npm/ URLs in engine.js only: a URL built at run time, or
+// one on another CDN, is not seen (if smplr moves, the first test below fails).
 // Run from the repo root: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

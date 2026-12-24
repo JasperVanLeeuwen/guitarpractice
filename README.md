@@ -85,5 +85,5 @@ The expected behaviour of the app is written down as specs in [`openspec/specs/`
 ### Technical notes
 
 - **Timing:** a Web Audio lookahead scheduler (25 ms tick, 100 ms lookahead) places metronome clicks at exact `AudioContext` times; screen updates are timed from the same beat times.
-- **Piano:** [smplr](https://github.com/danigb/smplr)'s `SplendidGrandPiano` (smplr 1.3.0, MIT license), loaded from the jsDelivr CDN on first use. The version is pinned in the import URL in `engine.js`.
+- **Piano:** [smplr](https://github.com/danigb/smplr)'s `SplendidGrandPiano` (MIT license), loaded from the jsDelivr CDN on first use. The import URL in `engine.js` pins it to an exact version.
 - **Responsive:** works from phone to desktop, using `100dvh` and `env(safe-area-inset-*)` for notched phones.
