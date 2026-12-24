@@ -27,14 +27,25 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Serve the worktree over HTTP and check in headless Chrome, as in pin-smplr-version
+- [x] 2.1 Serve the worktree over HTTP and check in headless Chrome, as in pin-smplr-version
   task 2.1. Verify that:
   - `smplr@1.3.0/+esm` loads with no console warnings or exceptions;
   - chords sound and change once the piano is on;
   - Stop silences the chord.
 
   Record the results here.
-- [ ] 2.2 Run `openspec validate use-smplr-ready --strict` and verify that it reports the change as
+
+  Done 2026-12-24 with the same DevTools script and analyser tap as pin-smplr-version 2.1, using a
+  fresh browser profile. The served `engine.js` had `SplendidGrandPiano(this.audioCtx)` and
+  `await this.piano.ready`. Nobody listened; this checks the signal. Results:
+  - `smplr@1.3.0/+esm` returned 200 (`X-JSD-Version: 1.3.0`), and the samples loaded from
+    `smpldsnds.github.io`.
+  - There were no console messages and no exceptions.
+  - After Play, Dm7 → G7 → Cmaj7 changed about every 5.75 s, four voices per chord, with peak
+    levels of 0.25–0.41.
+  - At Stop, the chord showed "–" and four voice `stop()` calls were made. The level was 0.009 at
+    100 ms and 0 from 600 ms on. This matches the result before this change.
+- [x] 2.2 Run `openspec validate use-smplr-ready --strict` and verify that it reports the change as
   valid.
 
 ## Workflow follow-up
