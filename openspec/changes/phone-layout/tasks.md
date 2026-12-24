@@ -23,7 +23,7 @@
   Done 2026-12-24: every check passes at all six sizes, with 1176 chord, next chord and notation
   combinations at each of the five phone sizes. Rotating while playing and Stop from the bottom of
   the page pass too. Screenshots were looked at for 360×660, 780×300 and 768×800.
-- [ ] 2.6 Verify that the page with a mouse at 1280×900 and 1920×1080 looks the same as before.
+- [x] 2.6 Verify that the page with a mouse at 1280×900 and 1920×1080 looks the same as before.
 
   Done 2026-12-24: 122 pixels differ in each full screenshot. At 1280×900 they are all in the tempo
   field's number, and in a fresh desktop window that field is identical on both pages, so that
@@ -40,6 +40,16 @@
   generated files and the AGENTS.md block match`. `node --test`: one run, made while Chrome was
   busy alongside it, had 55 pass and 1 fail (which test was not captured); the next four had 56
   pass, 0 fail. `engine.js` and `tests/` are identical to `main`.
+
+## 4. Review fixes
+
+- [x] 4.1 Keep an upright phone in split screen on the upright layout (review, blocking). Check
+  320×480, 360×400, 360×330, 412×420 and 480×320, seen failing first.
+- [x] 4.2 Keep a hovered Play inside its bar in a narrow desktop window. Check at 700×800, seen
+  failing first.
+- [x] 4.3 Fit long degrees (IVmaj7) on a 320 px wide phone, found by the 320×480 check.
+- [x] 4.4 Rerun every check. Done 2026-12-24: all pass at the eleven touch sizes and three mouse
+  sizes, with the hover check.
 
 ## Workflow follow-up
 

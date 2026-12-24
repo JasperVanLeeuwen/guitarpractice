@@ -32,8 +32,9 @@ keep the last controls and focused fields clear of the bar.
 
 - Upright: at most 720 px wide, the existing phone breakpoint. A narrow desktop window already gets
   the phone layout, so it gets the pinned Play too.
-- Sideways: at most 500 px high with touch as the main input. The touch condition keeps a short
-  desktop window looking as it does now.
+- Sideways: at most 500 px high and at least 480 px wide, with touch as the main input. The touch
+  condition keeps a short desktop window looking as it does now. The width condition keeps an upright
+  phone in split screen on the upright layout: two columns don't fit there, and cut controls off.
 
 Sideways keeps two columns (chord left, settings right) and sizes the chord by screen height.
 
@@ -51,6 +52,8 @@ curl is hidden there, because it covers Roll the dice.
 
 ## Risks / Trade-offs
 
+- In a split-screen window under about 325 px high and 480 px wide, the pulse or next chord can fall
+  behind the pinned Play. Everything can still be reached by scrolling.
 - The page gets longer on phones. The pinned Play makes that acceptable.
 - Checked in Chrome's phone emulation only, not on a real phone or in Samsung Internet. The owner
   checks on their phone after release.

@@ -501,6 +501,7 @@
     .page{padding:12px 14px 14px}
     .masthead .title{font-size:15px;letter-spacing:.14em}
     .chord-name{font-size:clamp(80px, 26vw, 140px)}
+    .chord-name.roman{font-size:clamp(72px, 27vw, 110px)}   /* long degrees (IVmaj7) must fit */
     .next-name{font-size:clamp(28px, 9vw, 40px)}
     .ink-chip{font-size:13px;padding:4px 7px}
     .ink-chip.key{min-width:30px}
@@ -526,8 +527,9 @@
     .body{grid-template-columns:1fr 250px}
   }
 
-  /* ── Phone held sideways: chord left, settings right, sized by the screen's height ── */
-  @media (pointer:coarse) and (max-height:500px){
+  /* ── Phone held sideways: chord left, settings right, sized by the screen's height.
+     Narrower than 480px (an upright phone in split screen) the two columns don't fit. ── */
+  @media (pointer:coarse) and (max-height:500px) and (min-width:480px){
     .desk{padding:6px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left))}
     .page{padding:8px 18px 14px;gap:10px}
     .page::before{display:none}
@@ -545,8 +547,20 @@
     .tempo-marker .reading{font-size:28px}
   }
 
+  /* Hover styles only for a real pointer. A touch screen keeps :hover on the last button tapped,
+     so there they would stay on it and hide whether it is selected. */
+  @media (hover:hover) and (pointer:fine){
+    .toggle-line .opts button:hover:not(.on){border-color:var(--ink);color:var(--ink)}
+    .play-stamp:hover:not(.running){
+      background:rgba(154,53,32,.08);
+      transform:rotate(-1.5deg) scale(1.02);
+    }
+    .ink-chip:hover:not(.on){border-color:var(--ink);background:rgba(42,29,16,.05)}
+    .roll-btn:hover{background:var(--stamp);color:var(--paper)}
+  }
+
   /* ── Any phone: Play pinned to the bottom, title only, pulse above the written-out bars ── */
-  @media (max-width:720px), (pointer:coarse) and (max-height:500px){
+  @media (max-width:720px), (pointer:coarse) and (max-height:500px) and (min-width:480px){
     html{--bar:calc(68px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--bar)}
     .desk{padding-bottom:calc(var(--bar) + 8px)}
     .masthead .left, .masthead .right, .masthead .title small, .stamp, .doodle{display:none}
@@ -558,19 +572,7 @@
       background:var(--paper);border-top:1.5px solid var(--ink-soft);
       box-shadow:0 -4px 12px rgba(0,0,0,.25);
     }
-    .play-stamp, .play-stamp.running{display:block;width:100%;height:50px;margin:0;padding:0;font-size:16px;transform:none}
-  }
-
-  /* Hover styles only for a real pointer. A touch screen keeps :hover on the last button tapped,
-     so there they would stay on it and hide whether it is selected. */
-  @media (hover:hover) and (pointer:fine){
-    .toggle-line .opts button:hover:not(.on){border-color:var(--ink);color:var(--ink)}
-    .play-stamp:hover:not(.running){
-      background:rgba(154,53,32,.08);
-      transform:rotate(-1.5deg) scale(1.02);
-    }
-    .ink-chip:hover:not(.on){border-color:var(--ink);background:rgba(42,29,16,.05)}
-    .roll-btn:hover{background:var(--stamp);color:var(--paper)}
+    .play-stamp, .play-stamp.running, .play-stamp:hover:not(.running){display:block;width:100%;height:50px;margin:0;padding:0;font-size:16px;transform:none}
   }
 
 </style>
