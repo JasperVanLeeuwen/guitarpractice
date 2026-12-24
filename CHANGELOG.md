@@ -4,6 +4,10 @@ User-visible changes to the app, newest first.
 
 ## Unreleased
 
+### Fixed
+
+- **Selected buttons on phones.** A button you tap now shows as selected straight away; before, it looked unselected until you tapped something else.
+
 ## v1.2.0 — 2026-12-24
 
 ### New

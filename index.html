@@ -354,7 +354,6 @@
   .toggle-line .opts button.on{
     background:var(--ink);color:var(--paper);border-color:var(--ink);
   }
-  .toggle-line .opts button:hover:not(.on){border-color:var(--ink);color:var(--ink)}
   /* piano loading / failure line, under the Piano toggle. Always in the page so screen readers
      announce its text; empty, it has no height, and the negative margin cancels the stack's gap. */
   .piano-note{
@@ -380,10 +379,6 @@
     transition:all .15s;
     transform:rotate(-1.5deg);
     box-shadow:inset 0 0 12px rgba(154,53,32,.1);
-  }
-  .play-stamp:hover{
-    background:rgba(154,53,32,.08);
-    transform:rotate(-1.5deg) scale(1.02);
   }
   .play-stamp.running{
     background:var(--stamp);color:var(--paper);
@@ -428,7 +423,6 @@
     transition:all .12s;
     line-height:1;
   }
-  .ink-chip:hover{border-color:var(--ink);background:rgba(42,29,16,.05)}
   .ink-chip.on{
     background:var(--ink);color:var(--paper);border-color:var(--ink);
   }
@@ -444,7 +438,6 @@
     align-self:end;
     transition:all .15s;
   }
-  .roll-btn:hover{background:var(--stamp);color:var(--paper)}
 
   /* margin doodles */
   .doodle{
@@ -530,12 +523,16 @@
     .tempo-card h3, .tempo-card .tempo-bpm-input{align-self:center}
   }
 
-  /* hide hover affordances when the device can't hover */
-  @media (hover:none){
-    .ink-chip:hover, .toggle-line .opts button:hover, .roll-btn:hover, .play-stamp:hover{
-      background:transparent;color:inherit;border-color:var(--ink-soft);transform:none;
+  /* Hover styles only for a real pointer. A touch screen keeps :hover on the last button tapped,
+     so there they would stay on it and hide whether it is selected. */
+  @media (hover:hover) and (pointer:fine){
+    .toggle-line .opts button:hover:not(.on){border-color:var(--ink);color:var(--ink)}
+    .play-stamp:hover:not(.running){
+      background:rgba(154,53,32,.08);
+      transform:rotate(-1.5deg) scale(1.02);
     }
-    .play-stamp.running:hover{background:var(--stamp);color:var(--paper)}
+    .ink-chip:hover:not(.on){border-color:var(--ink);background:rgba(42,29,16,.05)}
+    .roll-btn:hover{background:var(--stamp);color:var(--paper)}
   }
 
 </style>
