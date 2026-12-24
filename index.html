@@ -355,6 +355,15 @@
     background:var(--ink);color:var(--paper);border-color:var(--ink);
   }
   .toggle-line .opts button:hover:not(.on){border-color:var(--ink);color:var(--ink)}
+  /* piano loading / failure line, under the Piano toggle. Always in the page so screen readers
+     announce its text; empty, it has no height, and the negative margin cancels the stack's gap. */
+  .piano-note{
+    margin:-8px 0 0;text-align:right;
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;line-height:1.2;
+    color:var(--ink-soft);
+  }
+  .piano-note:not(:empty){padding-top:4px}
+  .piano-note.failed{color:var(--stamp)}
 
   /* big stamp PLAY button */
   .play-stamp{
@@ -490,6 +499,7 @@
     .tempo-dial{width:110px;height:110px}
     .tempo-marker .reading{font-size:34px}
     .toggle-stack{gap:6px}
+    .piano-note{margin-top:-6px}
     .play-stamp{
       grid-column:1 / -1;
       margin-top:6px;
@@ -627,6 +637,7 @@
                 <button data-on="1">on</button>
               </div>
             </div>
+            <p class="piano-note" id="rb-piano-note" role="status" aria-live="polite"></p>
             <div class="toggle-line">
               <span class="name">Show</span>
               <div class="opts" id="rb-roman">
@@ -684,6 +695,7 @@
   const measuresBar= document.getElementById('rb-measures');
   const clickBar   = document.getElementById('rb-click');
   const pianoBar   = document.getElementById('rb-piano');
+  const pianoNote  = document.getElementById('rb-piano-note');
   const romanBar   = document.getElementById('rb-roman');
   const playBtn    = document.getElementById('rb-play');
   const typeRow    = document.getElementById('rb-type-row');
@@ -845,6 +857,8 @@
     keyRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', +c.dataset.key === s.keyIndex));
     qualityRow.hidden = s.progressionTypeId !== RANDOM_FORM_ID;
     qualityRow.querySelectorAll('.ink-chip').forEach(c => c.classList.toggle('on', s.randomQualities.includes(c.dataset.quality)));
+    // the engine switches the piano off when it fails to load
+    pianoBar.querySelectorAll('button').forEach(b => b.classList.toggle('on', (+b.dataset.on === 1) === s.pianoEnabled));
     if (staffBuiltFor !== staffSelection(s)) rebuildStaff();
     if (!s.isRunning){
       swapRun++;
@@ -856,6 +870,12 @@
       beatsEl.querySelectorAll('.ink-dot').forEach(d=>d.classList.remove('on','downbeat'));
     }
     renderUpcoming();
+  });
+
+  engine.on('pianoStatus', ({loading, error})=>{
+    pianoNote.textContent = loading ? 'loading piano…'
+      : error ? 'piano couldn\u2019t load \u2014 check your connection and switch it on again' : '';
+    pianoNote.classList.toggle('failed', !!error);
   });
 
   engine.on('beat', ({beat})=>{

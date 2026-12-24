@@ -53,20 +53,25 @@ in `stop()` already copes with `null`.
 
 ### One status line under the Piano row
 
-The status line is a `<p id="rb-piano-note" class="piano-note" role="status" aria-live="polite" hidden>`
+The status line is a `<p id="rb-piano-note" class="piano-note" role="status" aria-live="polite">`
 placed right after the Piano `toggle-line`, inside the `toggle-stack`. A `pianoStatus` listener sets
-its text and `hidden`:
+its text:
 
 | `pianoStatus` | Line |
 | --- | --- |
-| `loading: true` | *loading piano…*, shown |
-| `ready: true` | hidden |
-| `error: true` | *piano couldn't load — check your connection and switch it on again*, shown |
+| `loading: true` | *loading piano…* |
+| `ready: true` | empty |
+| `error: true` | *piano couldn't load — check your connection and switch it on again* |
 
-Style: the page's italic serif (`Cormorant Garamond`, italic), about 13 px, in `--ink-soft` while
-loading and `--stamp` on failure (a `.failed` class), right-aligned under the toggle buttons. It takes
-no space while hidden, so the controls don't move while nothing is loading. `role="status"` makes
-screen readers announce both messages without moving focus.
+The line stays in the page and only its text changes. Screen readers do not reliably announce a live
+region that is unhidden with its text already in it, so the `hidden` attribute planned first was
+dropped during apply. Empty, the line has no height, and a negative top margin equal to the stack's
+gap (8 px, 6 px in the narrow layout) cancels the gap it would add, so the controls sit exactly where
+they did before this change. `role="status"` makes screen readers announce both messages without
+moving focus.
+
+Style: the page's italic serif (`Cormorant Garamond`, italic), 13 px, in `--ink-soft` while loading
+and `--stamp` on failure (a `.failed` class), right-aligned under the toggle buttons.
 
 *Alternative:* a toast or banner over the page. That needs dismiss logic, covers the chord, and ties
 the message to no setting. Rejected. A *loading* label on the toggle button was too short to hold the
