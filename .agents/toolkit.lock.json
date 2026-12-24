@@ -5,21 +5,27 @@
     ".agents/roles/plan-reviewer.md": "sha256:b868fc0e02e656351036351fb43ca6712f05445f51f62669b038fa0abb67244c",
     ".agents/roles/reviewer.md": "sha256:9456f01fb957be6e00e54db0af3179d888c748f5d7cd7c63dfaf38631eeade80",
     ".agents/roles/security-reviewer.md": "sha256:f1bada4136d419be621cafd709840541952945b0472d6b8edcc828f943652894",
+    ".agents/skills/bigfoot/SKILL.md": "sha256:176ca0a6916deb67addb680d65022bbc0918d95aad817bdeef49a2781bd12657",
     ".agents/skills/c4-architecture/LICENSE": "sha256:4b4447da5344f8b2d3a8a19ba8366d1ac7a24d9ab4690bd04576dc772ddf8321",
     ".agents/skills/c4-architecture/README.md": "sha256:8baa57c05d0d7f2934bd6928964c4519d272c87bcaff972666f659693b1aff37",
     ".agents/skills/c4-architecture/SKILL.md": "sha256:426a3f9033c647f02577cea79da302fb057c192295ad03cbe888550fcbdd7401",
     ".agents/skills/c4-architecture/references/advanced-patterns.md": "sha256:330481b4b2589f7e8e7714e8e257aefc96e2cb1397209157400e60aac127df18",
     ".agents/skills/c4-architecture/references/c4-syntax.md": "sha256:0107b0653f042cb9d8d0bded44899b6933096987ad4c5451449e73ae4702075b",
     ".agents/skills/c4-architecture/references/common-mistakes.md": "sha256:5d55146dee8264e1bcbbc8fe6811276d04b27ab0411a860e3236c5a9dcd8c8a5",
+    ".agents/skills/ready/SKILL.md": "sha256:06e58b423acba671830fb059dc61507c5c21db13db4aff0510d999f5eb9e2503",
+    ".agents/skills/ready/scripts/ready.py": "sha256:59ca86ddea234f3abe6f4aadcec19058e63b105450b04c48210ffc0daa0f97d3",
     ".claude/agents/plan-reviewer.md": "sha256:b868fc0e02e656351036351fb43ca6712f05445f51f62669b038fa0abb67244c",
     ".claude/agents/reviewer.md": "sha256:9456f01fb957be6e00e54db0af3179d888c748f5d7cd7c63dfaf38631eeade80",
     ".claude/agents/security-reviewer.md": "sha256:f1bada4136d419be621cafd709840541952945b0472d6b8edcc828f943652894",
+    ".claude/skills/bigfoot/SKILL.md": "sha256:176ca0a6916deb67addb680d65022bbc0918d95aad817bdeef49a2781bd12657",
     ".claude/skills/c4-architecture/LICENSE": "sha256:4b4447da5344f8b2d3a8a19ba8366d1ac7a24d9ab4690bd04576dc772ddf8321",
     ".claude/skills/c4-architecture/README.md": "sha256:8baa57c05d0d7f2934bd6928964c4519d272c87bcaff972666f659693b1aff37",
     ".claude/skills/c4-architecture/SKILL.md": "sha256:426a3f9033c647f02577cea79da302fb057c192295ad03cbe888550fcbdd7401",
     ".claude/skills/c4-architecture/references/advanced-patterns.md": "sha256:330481b4b2589f7e8e7714e8e257aefc96e2cb1397209157400e60aac127df18",
     ".claude/skills/c4-architecture/references/c4-syntax.md": "sha256:0107b0653f042cb9d8d0bded44899b6933096987ad4c5451449e73ae4702075b",
-    ".claude/skills/c4-architecture/references/common-mistakes.md": "sha256:5d55146dee8264e1bcbbc8fe6811276d04b27ab0411a860e3236c5a9dcd8c8a5"
+    ".claude/skills/c4-architecture/references/common-mistakes.md": "sha256:5d55146dee8264e1bcbbc8fe6811276d04b27ab0411a860e3236c5a9dcd8c8a5",
+    ".claude/skills/ready/SKILL.md": "sha256:06e58b423acba671830fb059dc61507c5c21db13db4aff0510d999f5eb9e2503",
+    ".claude/skills/ready/scripts/ready.py": "sha256:59ca86ddea234f3abe6f4aadcec19058e63b105450b04c48210ffc0daa0f97d3"
   },
   "generatedBy": "agent-toolkit: do not edit; run install",
   "lockVersion": 1,
@@ -43,7 +49,9 @@
       "security-reviewer"
     ],
     "skills": [
-      "c4-architecture"
+      "c4-architecture",
+      "ready",
+      "bigfoot"
     ],
     "targets": [
       "agents",

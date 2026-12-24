@@ -1,0 +1,6 @@
+{
+  "base": "main",
+  "commands": [
+    {"name": "tests", "run": ["node", "--test"], "timeout": 300}
+  ]
+}
