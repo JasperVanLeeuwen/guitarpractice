@@ -23,7 +23,7 @@ C4Component
 
   Rel(player, view, "Changes settings, presses Play")
   Rel(view, engine, "Calls setters", "JS calls")
-  Rel(engine, view, "Emits state, beat, chord", "engine.on()")
+  Rel(engine, view, "Emits state, beat, chord, piano status", "engine.on()")
   Rel(engine, theory, "Builds progressions")
   Rel(scheduler, engine, "Delivers beats", "setTimeout + run id")
   Rel(scheduler, webAudio, "Schedules clicks, cuts them at Stop", "AudioContext")
@@ -62,4 +62,6 @@ C4Component
   first time the piano is needed. Each chord is played from its root and quality, with no fixed
   duration. It is held until the next chord change, which releases it just before the new chord
   starts. Stop silences it with `piano.stop()`, a short fade.
-- `ChordEngine` also emits `pianoStatus` while the piano loads; the view does not listen for it.
+- **Piano status:** while the piano loads, `ChordEngine` emits `pianoStatus` (loading, ready or failed), and the
+  view writes it to the line under the Piano toggle. A failed load drops the instrument and switches the
+  piano off in `state`, so the toggle shows off and switching it on again retries.

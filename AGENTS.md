@@ -20,7 +20,7 @@ The live app is two files: `index.html` (markup, inline `<style>`, and an inline
 
 ### engine.js
 
-Exports `NOTES`, `PROGRESSION_TYPES`, `CHORD_INTERVALS`, `buildProgression()`, the Random-mode helpers (`RANDOM_FORM_ID`, `DIATONIC_CHORDS`, `buildRandomPool()`, `pickRandomChord()`) and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat` and `chord` events (the engine also emits `pianoStatus`, which the view does not use) and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
+Exports `NOTES`, `PROGRESSION_TYPES`, `CHORD_INTERVALS`, `buildProgression()`, the Random-mode helpers (`RANDOM_FORM_ID`, `DIATONIC_CHORDS`, `buildRandomPool()`, `pickRandomChord()`) and the `ChordEngine` class. The engine knows nothing about the DOM; the view subscribes with `engine.on(event, fn)` to `state`, `beat`, `chord` and `pianoStatus` events and calls setters (`setBpm`, `selectProgression`, `toggle`, …).
 
 **Music theory** — `NOTES` (12 chromatic notes) and `PROGRESSION_TYPES` (each step is semitone offset + chord quality + Roman numeral). `buildProgression(typeId, keyIndex)` computes the chords on the fly from intervals (names, degrees, and each chord's root pitch class and quality); nothing is hardcoded per key.
 
@@ -36,7 +36,7 @@ Exports `NOTES`, `PROGRESSION_TYPES`, `CHORD_INTERVALS`, `buildProgression()`, t
 
 ### View (index.html)
 
-No framework; the DOM is updated imperatively from engine events. A chord change (`transition: true`) runs a 180 ms swap animation before the new chord and the upcoming chord are written; `swapPending` holds back upcoming-chord renders during it, and `swapRun` cancels a swap interrupted by Stop.
+No framework; the DOM is updated imperatively from engine events. A chord change (`transition: true`) runs a 180 ms swap animation before the new chord and the upcoming chord are written; `swapPending` holds back upcoming-chord renders during it, and `swapRun` cancels a swap interrupted by Stop. `pianoStatus` sets the text of the line under the Piano toggle (`#rb-piano-note`, a polite `status` region that stays in the page and is empty when there is nothing to say). The Piano toggle follows `state.pianoEnabled`, which `_initPiano()` sets to `false` when the piano fails to load; it also drops the failed instrument, so switching the piano on again retries.
 
 ### PWA
 

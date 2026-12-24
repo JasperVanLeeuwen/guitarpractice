@@ -27,7 +27,7 @@ On a phone, use "Add to Home Screen" to install it as a standalone app. The app 
 - **Changing settings while playing** — Time and Bars / chord can be changed mid-practice without losing your place: the bar you are in takes the new time signature, and the bars already played on the current chord count toward the new Bars / chord.
 - **Pulse** — one dot per beat; the downbeat is marked in red.
 - **Click** — optional metronome click, accented on the downbeat.
-- **Piano** — optional: plays each chord on a sampled grand piano, held until the next change. The samples load the first time the piano is switched on.
+- **Piano** — optional: plays each chord on a sampled grand piano, held until the next change. The samples load the first time the piano is switched on, and a short line under the switch says so while they load. If they can't load (for example offline), the piano switches back off and the line says to check the connection and switch it on again.
 - **Play / Stop** — Stop ends the practice at once: no further chord is played or shown, the piano chord fades out within half a second, and no further click sounds.
 
 ### Chord display
