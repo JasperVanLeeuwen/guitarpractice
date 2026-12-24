@@ -174,3 +174,44 @@ test('switching the piano on again after the library failed to download loads it
   await playBeat(e);
   assert.deepEqual(smplr.instruments[0].started, [50, 53, 57, 60], 'Dm7 sounds on the piano');
 });
+
+// openspec show-piano-loading, review: a browser may remember a failed import() of a URL and fail
+// every later import of it without fetching. A retry after a failed library download therefore
+// asks for the same pinned version at a fresh address.
+test('a retry after the library failed imports the same pinned version at a fresh address', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const { e } = engineWithFakeSmplr(t);
+  const smplr = smplrWithOutcomes([true]);
+  const urls = [];
+  e.loadSmplr = async url => {
+    urls.push(url);
+    if (urls.length < 3) throw new TypeError('Failed to fetch dynamically imported module');
+    return smplr.module;
+  };
+
+  await e.setPianoEnabled(true);
+  await e.setPianoEnabled(true);
+  await e.setPianoEnabled(true);
+
+  assert.deepEqual(urls, [
+    'https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm',
+    'https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm?retry=1',
+    'https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm?retry=2',
+  ]);
+  assert.equal(e.pianoReady, true);
+});
+
+test('a retry after the samples failed reuses the library already loaded', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const { e } = engineWithFakeSmplr(t);
+  const smplr = smplrWithOutcomes([false, true]);
+  const urls = [];
+  e.loadSmplr = async url => { urls.push(url); return smplr.module; };
+
+  await e.setPianoEnabled(true);
+  await e.setPianoEnabled(true);
+
+  assert.deepEqual(urls, ['https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm'], 'the library is imported once');
+  assert.equal(smplr.instruments.length, 2);
+  assert.equal(e.pianoReady, true);
+});

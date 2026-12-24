@@ -122,6 +122,40 @@
   - `py ~/agent-toolkit-v0.5.1/agent-toolkit.py check`: `check: ok: agent-toolkit v0.5.1 (4457e75),
     18 generated files and the AGENTS.md block match`, exit 0.
 
+## 4. Review fixes
+
+- [x] 4.1 Fix the review's nits: disconnect the failed instrument before dropping it (test
+  "a piano whose samples failed is disconnected from the audio output", seen failing first); reword
+  the spec's Play scenario to "Pressing Play while the piano is loading" and the proposal to match;
+  "tries again" in `CHANGELOG.md`; move the engine's failure handling to `AGENTS.md` Piano playback.
+  Verify that `node --test` and `openspec validate show-piano-loading --strict` pass.
+
+  Done 2026-12-24: tests 54, pass 54; the change is valid.
+- [x] 4.2 Retry a failed import at a fresh address (design: "A retry after a failed import asks for
+  a fresh address"): `SMPLR_URL` written once, `loadSmplr(url)`, `?retry=n` after `n` failed imports,
+  and the module kept so a sample retry does not import again. Tests first: "a retry after the
+  library failed imports the same pinned version at a fresh address" and "a retry after the samples
+  failed reuses the library already loaded". Update `AGENTS.md` Piano playback. Verify with
+  `node --test`, including `engine-dependencies.test.mjs`.
+
+  Done 2026-12-24: both new tests failed first (`loadSmplr` was called with no URL), then passed;
+  tests 56, pass 56, fail 0.
+- [x] 4.3 Repeat the 3.1 checks in Chrome and the 3.2 checks in Firefox, and verify that the retry
+  after a failed library download requests `smplr@1.3.0/+esm?retry=1` and plays.
+
+  Done 2026-12-24 with the same scripts. Chrome: every 3.1 scenario gave the same result as before;
+  the requests were `…/+esm` (failed offline) then `…/+esm?retry=1`, and the next chord played 4
+  voices. Firefox: same results as 3.2; the page's resources were `…/+esm` and `…/+esm?retry=1`, and
+  4 voices played. Safari was not checked.
+- [x] 4.4 Record the accepted layout shift in the design's Risks. Verify that the design names it.
+
+  Done 2026-12-24: "The line moves the controls below it on desktop", accepted by the owner.
+- [x] 4.5 Run `node --test`, `openspec validate show-piano-loading --strict` and
+  `py <toolkit>/agent-toolkit.py check`, and record their output here.
+
+  Done 2026-12-24: tests 56, pass 56, fail 0; `Change 'show-piano-loading' is valid`;
+  `check: ok: agent-toolkit v0.5.1 (4457e75), 18 generated files and the AGENTS.md block match`.
+
 ## Workflow follow-up
 
 - Get a review (`reviewer` role) and fix the blocking findings.

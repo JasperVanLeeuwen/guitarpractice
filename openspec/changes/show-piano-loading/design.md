@@ -85,6 +85,24 @@ then succeeds hides the line and leaves the piano off, ready for later. A load t
 failure line, and the toggle is already off. This is our call: the line always says what is happening
 to the download, and the engine's events need no new cases.
 
+### A retry after a failed import asks for a fresh address
+
+Added after review. A browser may keep a failed module fetch in its module map, so that every later
+`import()` of the same URL fails at once without a request. Offline, the library is the first thing
+to fail, so the retry the spec asks for would then need a page reload. Chrome and Firefox were seen
+to retry; Safari could not be checked here (no Safari on Windows), and iPhone home-screen use is the
+main case for this change. So:
+
+- The pinned URL is written once, as `SMPLR_URL` in `engine.js`, and `loadSmplr(url)` imports the
+  URL it is given.
+- After `n` failed imports, the next attempt asks for `SMPLR_URL?retry=n`. jsDelivr serves the same
+  file for it (checked: same status, type and size), and the version stays pinned.
+- The imported module is kept in `_smplr`, so a retry after a failed *sample* download reuses it
+  instead of fetching a second copy under a new address.
+
+*Alternatives:* checking on an iPhone and keeping one URL (the owner preferred a fix that holds in
+any browser), or accepting the limit and documenting it.
+
 ### No change to the `pianoStatus` payload
 
 The three payloads stay as they are, so the existing tests in `tests/engine-piano-load.test.mjs` keep
@@ -94,16 +112,20 @@ passing unchanged.
 
 - [A browser may refuse to retry a failed `import()`.] Some browsers kept a failed module fetch in
   their module map, so a second `import()` of the same URL fails at once without a network request.
-  Offline, the library download is the first thing to fail, so the retry the spec asks for depends on
-  this. → The browser check (tasks.md) tests a retry after the library failed, in Chrome and Firefox.
-  If a browser refuses it, stop and bring it back to the owner before changing the import or the
-  message.
+  → Retries use a fresh address (see "A retry after a failed import asks for a fresh address").
+  Chrome and Firefox were checked; Safari was not.
 - [DevTools offline mode can still serve smplr from the HTTP cache, so a check can pass for the wrong
   reason.] → Tick "Disable cache" during the browser check, or block the jsDelivr and sample URLs with
   request blocking.
 - [Hanging loads] A load that never settles shows *loading piano…* indefinitely. → Accepted (see
   Non-Goals). smplr's fetches fail on a dropped connection, so this needs a server that accepts and
   never answers.
+- [The line moves the controls below it on desktop.] While *loading piano…* shows, the Show row moves
+  down one line; the failure text takes two lines at the desktop sidebar width and three at 721–960 px.
+  PLAY is pinned to the sidebar's bottom (`margin-top:auto`), so on a tall window it stays put, but on
+  a short one (about 700 px high or less) the page grows and its bottom edge is cut off by
+  `overflow:hidden`. → Accepted by the owner after review: the movement happens next to the toggle the
+  player just tapped, and only while there is something to read.
 - [Pressing Play during loading] The practice starts without piano, and the piano joins at the first
   chord change after it is ready. The loading line explains the silence. → No change.
 

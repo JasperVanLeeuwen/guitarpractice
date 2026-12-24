@@ -128,6 +128,10 @@ export function pickRandomChord(pool, exclude, rand = Math.random) {
   return choices[Math.floor(rand() * choices.length)];
 }
 
+// The piano library, pinned to an exact version (tests/engine-dependencies.test.mjs checks it).
+// This is the only place the version is written.
+const SMPLR_URL = 'https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm';
+
 export class ChordEngine {
   constructor() {
     this.state = {
@@ -167,7 +171,9 @@ export class ChordEngine {
     this.pianoLoading = false;
     // Loads the smplr module. Pinned: upgrade on purpose, re-checking the smplr API this class uses
     // (see AGENTS.md). Tests replace it with a fake module.
-    this.loadSmplr = () => import('https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm');
+    this.loadSmplr = url => import(url);
+    this._smplr = null;              // the smplr module, once imported
+    this._smplrImportFailures = 0;   // gives each retry of a failed import a fresh address
     this.listeners = { beat: [], chord: [], state: [], pianoStatus: [] };
   }
 
@@ -284,8 +290,14 @@ export class ChordEngine {
     this.pianoLoading = true;
     this.emit('pianoStatus', { ready: false, loading: true });
     try {
-      const mod = await this.loadSmplr();
-      this.piano = mod.SplendidGrandPiano(this.audioCtx);
+      if (!this._smplr) {
+        // A browser may remember a failed import() and fail every later one of the same URL
+        // without fetching, so a retry asks for the same pinned version at a fresh address.
+        const n = this._smplrImportFailures;
+        try { this._smplr = await this.loadSmplr(n ? `${SMPLR_URL}?retry=${n}` : SMPLR_URL); }
+        catch (err) { this._smplrImportFailures++; throw err; }
+      }
+      this.piano = this._smplr.SplendidGrandPiano(this.audioCtx);
       await this.piano.ready;
       this.pianoReady = true;
       this.pianoLoading = false;
