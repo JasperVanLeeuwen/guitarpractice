@@ -54,11 +54,11 @@ Rules for every task:
 
 ## 8. Verify nothing was lost
 
-- [ ] 8.1 Verify `check` exits 0 on the committed branch, also in a fresh clone of it (CRLF checkout)
-- [ ] 8.2 Verify both OpenSpec commands from the guide print nothing: `git diff --stat main -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target` and `git status --short -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target`
-- [ ] 8.3 Verify `CLAUDE.md` is only `@AGENTS.md` and `AGENTS.md` has no `## Migrated from CLAUDE.md`
-- [ ] 8.4 Account for the one line of `git show main:CLAUDE.md` and every line of `git show 2c0172c:CLAUDE.md` (the pre-migration file) against the v0.5.1 fragments and the new `AGENTS.md`; record it in a "Verification" section of `proposal.md`
-- [ ] 8.5 Record the decision for each inventory item and each hand-copy difference in that "Verification" section, with the outputs from 7.2 and 8.1–8.2
+- [x] 8.1 Verify `check` exits 0 on the committed branch, also in a fresh clone of it (CRLF checkout)
+- [x] 8.2 Verify both OpenSpec commands from the guide print nothing: `git diff --stat main -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target` and `git status --short -- ".claude/skills/openspec*" ".agents/skills/openspec*" .agents/skills/.openspec-target`
+- [x] 8.3 Verify `CLAUDE.md` is only `@AGENTS.md` and `AGENTS.md` has no `## Migrated from CLAUDE.md`
+- [x] 8.4 Account for the one line of `git show main:CLAUDE.md` and every line of `git show 2c0172c:CLAUDE.md` (the pre-migration file) against the v0.5.1 fragments and the new `AGENTS.md`; record it in a "Verification" section of `proposal.md`
+- [x] 8.5 Record the decision for each inventory item and each hand-copy difference in that "Verification" section, with the outputs from 7.2 and 8.1–8.2
 
 ## Workflow follow-up
 

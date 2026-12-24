@@ -90,3 +90,84 @@ Also found, outside the inventory command:
   describes. `AGENT_TOOLKIT` is not set in the agent's shell. Neither is changed here: both live
   outside the worktree.
 - Claude Code on this machine is 2.1.357 (relevant to Open question 2).
+
+## Verification (after the change)
+
+Run on branch `worktree-migrate-agent-toolkit-v0-5-1` at the upgrade commit `0af27df`, with
+agent-toolkit `v0.5.1` (`4457e75`) at `<toolkit>` (see `tasks.md`).
+
+- **`check` exits 0** in the worktree (CRLF working tree) and in a fresh clone of the branch (LF):
+  `check: ok: agent-toolkit v0.5.1 (4457e75), 18 generated files and the AGENTS.md block match`.
+- **The pre-push hook** has mode `100755`, is LF, differs from v0.4.0's only in the header
+  comment, and exits 0 when run with `AGENT_TOOLKIT` set for that one command.
+- **`node --test`**: 50 pass, 0 fail.
+- **OpenSpec's files are unchanged.** `git diff --stat main -- ".claude/skills/openspec*"
+  ".agents/skills/openspec*" .agents/skills/.openspec-target` and the matching
+  `git status --short` both print nothing. The manifest's `skills` is only `c4-architecture` (its
+  one `openspec` is the instruction fragment), and none of the lock's 18 paths contains
+  `openspec`.
+- **MCP**: `mcp` is `[]`, v0.5.1's `mcp/servers.json` has no servers, and there is no `.mcp.json`.
+- **`CLAUDE.md`** is exactly `@AGENTS.md` and a newline. `AGENTS.md` has no `## Migrated from
+  CLAUDE.md`.
+- **`.claude/settings.json`** equals v0.5.1's `adapters/claude/settings-recommended.json`; its one
+  change is `ref` `v7.1.0` → `522986dabe61efd8bee711a6ffe30df679cf6195`, which
+  `git ls-remote https://github.com/obra/superpowers "refs/tags/v7.1.0^{}"` confirms is the
+  tag's commit.
+- **No CI workflow file**: the commit touches no `.github/` path.
+
+### Every line of the old `CLAUDE.md`
+
+`git show main:CLAUDE.md` is one line, `@AGENTS.md`: the generated import, which `check`
+verifies. The pre-migration file (`git show 2c0172c:CLAUDE.md`, 48 lines), against v0.5.1.
+"Fragment" means the managed block in `AGENTS.md` states it:
+
+| Line(s) | Content | Where it is now |
+| --- | --- | --- |
+| 1, 3 | `# CLAUDE.md` and "This file provides guidance to Claude Code…" | Removed (the old file's heading and intro) |
+| 2, 4, 6, 9, 11, 13, 15, 21, 23, 25 and the blank lines in 26–48 | Blank | — |
+| 5, 12, 22 | Headings `## Commands`, `## Workflow: OpenSpec + Superpowers`, `## Architecture` | `## Commands` and `## Architecture` are `AGENTS.md` sections; the Workflow heading was removed |
+| 7 | Run | `AGENTS.md` Commands, word for word |
+| 8 | Test | `AGENTS.md` Commands, word for word |
+| 10 | Pointers to `README.md`, `openspec/specs/`, `docs/architecture/` | `AGENTS.md` Architecture, first paragraph, with the diagram list from line 20 |
+| 14 | OpenSpec owns what, Superpowers how; these rules override the default Superpowers flow | Fragment `superpowers` ("where a skill's default differs from anything else in this `AGENTS.md`, `AGENTS.md` wins") |
+| 16 | Planning only in OpenSpec (explore → propose → apply → archive, `openspec/changes/<name>/`); no `docs/superpowers/`; no `writing-plans`; `tasks.md` is the plan | Fragments `openspec`, `workflow`, `superpowers` |
+| 16 | No `executing-plans` or `subagent-driven-development` for OpenSpec changes | Dropped by the owner (v0.3.0 change, "Owner revision"). The `superpowers` fragment offers both for carrying out `tasks.md` |
+| 17 | Brainstorming feeds the proposal | Fragment `superpowers` (its table, and "Once the design from `brainstorming` is agreed, OpenSpec's propose step…") |
+| 18 | During apply: `test-driven-development`, `systematic-debugging`, `verification-before-completion` | Fragments `superpowers` (its table), `testing`, `workflow`; also `openspec/config.yaml` (apply guidance) |
+| 19 | Before archiving: `requesting-code-review`; `finishing-a-development-branch` handles merge/PR | Fragments `superpowers` (table and "Finishing a branch means…", now with the owner's approval), `workflow` (review, then show the owner); also `openspec/config.yaml` (archive guidance) |
+| 20 | The C4 model is a living doc; which diagrams | Fragment `architecture-docs`; the diagram list is in `AGENTS.md` Architecture |
+| 20 | Read it during explore and propose; `design.md` says so with diagrams; a `tasks.md` task; checked before archiving | Dropped from `AGENTS.md` by the owner (v0.3.0 change); still in `openspec/config.yaml` (`context`, the `design` and `tasks` rules, the archive guidance). Fragment `architecture-docs` covers "updated in the same change" |
+| 20 | Use the `c4-architecture` skill | Fragment `architecture-docs` ("If the `c4-architecture` skill is installed, use it") |
+| 20 | "vendored … from softaworks/agent-toolkit at `3027f20` (MIT)" | Dropped: the toolkit generates the skill (listed in `.agents/toolkit.lock.json`) and records that source in its own `vendor/vendor.json` |
+| 20 | "Its rules live in `openspec/config.yaml`" | Dropped by the owner (v0.3.0 change); the rules are still there |
+| 24 | The live app is two files | `AGENTS.md` Architecture, word for word |
+| 24 | Update `README.md` when a feature or file is added, removed or renamed | Dropped by the owner (v0.3.0 change). No fragment states it; `decisions-and-changelog` asks for a `CHANGELOG.md` line, not a README update |
+| 26–37, 39–48 | `### engine.js` (exports, music theory, Random mode, timing engine, chord advancement, state), `### View (index.html)`, `### PWA` | `AGENTS.md` Architecture, word for word (checked with `diff`, line endings aside) |
+| 38 | `**Piano playback**` | `AGENTS.md` Architecture, as since rewritten by the archived app changes `pin-smplr-version` and `use-smplr-ready` (pinned import, `engine.loadSmplr`, `SplendidGrandPiano(ctx)` and `ready`) |
+
+### Decisions: inventory and hand-copy differences
+
+- `CLAUDE.md`: still the generated import.
+- `AGENTS.md`:
+  - The managed block is regenerated for v0.5.1.
+  - Commands: the generated-files list now points at `.agents/toolkit.lock.json`; the Claude
+    settings line names the commit pin, the Claude Code minimum and how to re-register.
+  - Architecture and Conventions (Worktrees) are unchanged.
+- `c4-architecture` in `.claude/skills/` and `.agents/skills/`: generated, and regenerated by
+  `upgrade`.
+  - In `README.md`, `SKILL.md` and the three `references/*.md`, the one difference was the v0.4.0
+    marker line. It was rewritten to the v0.5.1 marker.
+  - `LICENSE` was identical.
+  - Nothing moved upstream, nothing went to Conventions, and nothing else was dropped.
+- Role briefs (`reviewer`, `plan-reviewer`, `security-reviewer`, both folders): regenerated;
+  marker lines, plus the upstream rewrap of `security-reviewer` with no rule changed.
+- Manifest and lock: the manifest equals the v0.5.1 template, with nothing dropped; the lock is
+  regenerated (18 files).
+- `.claude/settings.json`: Superpowers pinned to the commit (owner's answer 2a).
+- `.githooks/pre-push`: replaced with the v0.5.1 template. `.gitattributes`: unchanged.
+- OpenSpec's skills and `.openspec-target`: unchanged.
+- `.mcp.json`: absent, with `mcp: []`.
+- The other tools' files: absent.
+- `.claude/settings.local.json`: personal and ignored; untouched.
+- This machine's `core.hooksPath` (absolute path to the main checkout's `.githooks`) and
+  `AGENT_TOOLKIT` (unset in the agent's shell): reported, not changed.
