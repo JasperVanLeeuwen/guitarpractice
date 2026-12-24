@@ -7,17 +7,17 @@ Defines what the player is told about the piano sound: that it is loading, that 
 ## ADDED Requirements
 
 ### Requirement: The player sees that the piano is loading
-While the piano sound is loading, the practice screen SHALL show a short message under the Piano setting saying so. This SHALL hold whether loading started when the player switched the piano on or when they pressed Play with the piano already on. The message SHALL disappear once the piano is ready to play.
+While the piano sound is loading, the practice screen SHALL show a short message under the Piano setting saying so, whether or not the practice is running. The message SHALL disappear once the piano is ready to play.
 
 #### Scenario: Switching the piano on for the first time
 - **GIVEN** the piano has not been loaded since the app was opened
 - **WHEN** the player switches the piano on
 - **THEN** a message under the Piano setting says the piano is loading, and it disappears once the piano is ready
 
-#### Scenario: Pressing Play with the piano on
-- **GIVEN** the piano is on but has not loaded yet, and the practice is stopped
-- **WHEN** the player presses Play and loading starts
-- **THEN** the loading message is shown while the practice runs, and it disappears once the piano is ready
+#### Scenario: Pressing Play while the piano is loading
+- **GIVEN** the player has just switched the piano on and it is still loading
+- **WHEN** the player presses Play
+- **THEN** the loading message stays while the practice runs, and it disappears once the piano is ready
 
 #### Scenario: Piano already loaded
 - **GIVEN** the piano has loaded earlier in this session

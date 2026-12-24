@@ -294,6 +294,7 @@ export class ChordEngine {
       console.warn('Piano failed to load', err);
       // Drop a broken instrument so switching the piano on again retries, and switch it off so
       // the toggle shows off when the view shows the error.
+      this.piano?.disconnect?.();
       this.piano = null;
       this.pianoLoading = false;
       this.state.pianoEnabled = false;

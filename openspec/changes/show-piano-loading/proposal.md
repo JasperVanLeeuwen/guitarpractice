@@ -10,9 +10,8 @@ ready and failure in its `pianoStatus` event, but the page ignores it. `fix-tech
 
 ## What Changes
 
-- A short status line under the Piano row says *loading piano…* while the piano loads, whether the
-  load started from the Piano toggle or from Play with the piano on. It disappears once the piano is
-  ready.
+- A short status line under the Piano row says *loading piano…* while the piano loads, also while
+  the practice is running. It disappears once the piano is ready.
 - When loading fails, the line says the piano couldn't load and to check the connection and switch
   it on again, and the Piano toggle flips back to off. The line stays until the next attempt.
 - Switching the piano on again after a failure tries to load it again. Today that works only when

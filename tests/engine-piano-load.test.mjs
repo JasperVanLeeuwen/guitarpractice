@@ -98,7 +98,11 @@ function smplrWithOutcomes(outcomes) {
     const started = [];
     const ready = ok ? Promise.resolve() : Promise.reject(new Error('samples unreachable'));
     ready.catch(() => {});  // handled by the engine; keep Node from reporting it first
-    const instrument = { ready, started, start: ({ note }) => { started.push(note); return () => {}; }, stop() {} };
+    const instrument = {
+      ready, started, disconnected: 0,
+      start: ({ note }) => { started.push(note); return () => {}; }, stop() {},
+      disconnect() { this.disconnected++; },
+    };
     instruments.push(instrument);
     return instrument;
   };
@@ -126,6 +130,19 @@ test('switching the piano on again after its samples failed loads it again', asy
   e.start();
   await playBeat(e);  // ii–V–I in C: the Dm7 downbeat
   assert.deepEqual(smplr.instruments[1].started, [50, 53, 57, 60], 'Dm7 sounds on the second instrument');
+});
+
+test('a piano whose samples failed is disconnected from the audio output', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const { e } = engineWithFakeSmplr(t);
+  const smplr = smplrWithOutcomes([false, true]);
+  e.loadSmplr = async () => smplr.module;
+
+  await e.setPianoEnabled(true);
+  await e.setPianoEnabled(true);
+
+  assert.equal(smplr.instruments[0].disconnected, 1, 'the failed instrument is disconnected once');
+  assert.equal(smplr.instruments[1].disconnected, 0, 'the working one stays connected');
 });
 
 // This retry already worked before show-piano-loading (no instrument was kept when the import
