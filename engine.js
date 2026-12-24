@@ -165,6 +165,9 @@ export class ChordEngine {
     this.piano = null;
     this.pianoReady = false;
     this.pianoLoading = false;
+    // Loads the smplr module. Pinned: upgrade on purpose, re-checking the API _initPiano() and
+    // _playChord() use (see AGENTS.md). Tests replace it with a fake module.
+    this.loadSmplr = () => import('https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm');
     this.listeners = { beat: [], chord: [], state: [], pianoStatus: [] };
   }
 
@@ -281,10 +284,9 @@ export class ChordEngine {
     this.pianoLoading = true;
     this.emit('pianoStatus', { ready: false, loading: true });
     try {
-      // Pinned: upgrade on purpose, re-checking start(), stop() and the stop functions start() returns.
-      const mod = await import('https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm');
-      this.piano = new mod.SplendidGrandPiano(this.audioCtx);
-      await this.piano.load;
+      const mod = await this.loadSmplr();
+      this.piano = mod.SplendidGrandPiano(this.audioCtx);
+      await this.piano.ready;
       this.pianoReady = true;
       this.pianoLoading = false;
       this.emit('pianoStatus', { ready: true, loading: false });

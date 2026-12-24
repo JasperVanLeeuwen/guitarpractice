@@ -2,11 +2,11 @@
 
 ## 1. Use smplr's current API to load the piano
 
-- [ ] 1.1 Add the `loadSmplr` seam. In the `ChordEngine` constructor, set
+- [x] 1.1 Add the `loadSmplr` seam. In the `ChordEngine` constructor, set
   `this.loadSmplr = () => import('https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm')`, and have
   `_initPiano()` await `this.loadSmplr()` in place of the inline `import()`; nothing else changes
   yet. Verify that `node --test` passes in full, including `engine-dependencies.test.mjs`.
-- [ ] 1.2 Add `tests/engine-piano-load.test.mjs`, using a fake module in which
+- [x] 1.2 Add `tests/engine-piano-load.test.mjs`, using a fake module in which
   `SplendidGrandPiano` is an arrow function returning `{ ready, start, stop }` (with no `load`).
   It tests three things:
   - `pianoStatus` gives loading first, and ready only after `ready` resolves;
@@ -15,9 +15,9 @@
 
   Verify by running `node --test` and checking that the ready test fails against the current code
   for the expected reason, the `new` call.
-- [ ] 1.3 In `_initPiano()`, call `mod.SplendidGrandPiano(this.audioCtx)` and await
+- [x] 1.3 In `_initPiano()`, call `mod.SplendidGrandPiano(this.audioCtx)` and await
   `this.piano.ready`. Verify that `node --test` passes in full.
-- [ ] 1.4 Update `AGENTS.md` Piano playback, outside the managed block:
+- [x] 1.4 Update `AGENTS.md` Piano playback, outside the managed block:
   - say that `_initPiano()` calls `SplendidGrandPiano(audioCtx)` and awaits `.ready`;
   - say that tests replace `engine.loadSmplr`;
   - add `ready` to the upgrade checks.
