@@ -15,8 +15,10 @@ pre-1.0 examples", so a later upgrade may drop them. The pin-smplr-version chang
   `_initPiano()` be tested in Node for the first time.
 - New tests cover piano loading:
   - the piano is reported ready only after the instrument's `ready` resolves;
-  - a failed load leaves the piano off and reports an error;
-  - the factory is called without `new`.
+  - a chord played after that sounds on it;
+  - a failed load leaves the piano off and reports an error.
+
+  The fake factory is an arrow function, so calling it with `new` makes the tests fail.
 - `AGENTS.md` (Piano playback) is updated to match.
 
 ## Capabilities

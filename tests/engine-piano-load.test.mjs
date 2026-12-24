@@ -3,7 +3,7 @@
 // Run from the repo root: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fastEngine, sleep } from './helpers.mjs';
+import { fastEngine, playBeat, sleep } from './helpers.mjs';
 
 // A stand-in for the smplr module, used through smplr 1.3.0's current API: SplendidGrandPiano is a
 // factory called as a function (an arrow function, so `new` throws), and the instance's `ready`
@@ -53,8 +53,8 @@ test('a chord played after the piano has loaded sounds on it', async t => {
   smplr.resolveReady();
   await loading;
 
-  e.start();          // ii–V–I in C: the first downbeat (0.05 s) is queued on the first 25 ms tick
-  await sleep(100);
+  e.start();
+  await playBeat(e);  // ii–V–I in C: the Dm7 downbeat
   assert.deepEqual(smplr.started, [50, 53, 57, 60], 'Dm7 (D3 F3 A3 C4) started on the piano');
 });
 
@@ -62,7 +62,6 @@ test('a piano that fails to load stays off and reports an error', async t => {
   const warn = t.mock.method(console, 'warn', () => {});
   const { e, smplr, statuses } = engineWithFakeSmplr(t);
   const loading = e.setPianoEnabled(true);
-  await sleep(20);
   smplr.rejectReady(new Error('samples unreachable'));
   await loading;
 

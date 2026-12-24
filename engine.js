@@ -165,8 +165,8 @@ export class ChordEngine {
     this.piano = null;
     this.pianoReady = false;
     this.pianoLoading = false;
-    // Loads the smplr module. Pinned: upgrade on purpose, re-checking the API _initPiano() and
-    // _playChord() use (see AGENTS.md). Tests replace it with a fake module.
+    // Loads the smplr module. Pinned: upgrade on purpose, re-checking the smplr API this class uses
+    // (see AGENTS.md). Tests replace it with a fake module.
     this.loadSmplr = () => import('https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm');
     this.listeners = { beat: [], chord: [], state: [], pianoStatus: [] };
   }
