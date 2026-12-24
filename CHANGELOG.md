@@ -4,6 +4,8 @@ User-visible changes to the app, newest first.
 
 ## Unreleased
 
+## v1.3.0 — 2026-12-24
+
 ### New
 
 - **Play always within reach on phones.** Play / Stop now stays at the bottom of the screen, with the chord, the next chord and the pulse in view above it.
