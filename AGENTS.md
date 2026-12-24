@@ -38,6 +38,8 @@ Exports `NOTES`, `PROGRESSION_TYPES`, `CHORD_INTERVALS`, `buildProgression()`, t
 
 No framework; the DOM is updated imperatively from engine events. A chord change (`transition: true`) runs a 180 ms swap animation before the new chord and the upcoming chord are written; `swapPending` holds back upcoming-chord renders during it, and `swapRun` cancels a swap interrupted by Stop. `pianoStatus` sets the text of the line under the Piano toggle (`#rb-piano-note`, a polite `status` region that stays in the page and is empty when there is nothing to say). The Piano toggle follows `state.pianoEnabled`.
 
+**Layout** — the page scrolls wherever it doesn't fit (`body` has a minimum height, not a fixed one). Phones are `max-width:720px` (upright) or `pointer:coarse` with `max-height:500px` (sideways): there `.play-bar`, which is `display:contents` elsewhere, is a bar fixed to the bottom, and `--bar` is its height. `pointer:coarse` sets the 48 px touch sizes; hover styles sit in a `(hover:hover) and (pointer:fine)` block, because a touch screen keeps `:hover` on the last button tapped. Required behaviour is in `openspec/specs/screen-layout/`.
+
 ### PWA
 
 `sw.js` precaches `ASSETS` at install and serves same-origin GET requests network-first (`cache: 'no-cache'`), storing each fresh response in `CACHE` and falling back to it offline. An installed PWA therefore runs the latest `index.html` and `engine.js` on its next online open without a cache bump. Bump `CACHE` when the `ASSETS` list changes. Cross-origin requests (the smplr CDN and its samples, the web fonts) are not intercepted and not cached.

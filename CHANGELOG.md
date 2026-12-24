@@ -4,9 +4,15 @@ User-visible changes to the app, newest first.
 
 ## Unreleased
 
+### New
+
+- **Play always within reach on phones.** Play / Stop now stays at the bottom of the screen, with the chord, the next chord and the pulse in view above it.
+- **Bigger buttons on touchscreens.** Every button and the tempo field is now large enough to tap comfortably.
+
 ### Fixed
 
 - **Selected buttons on phones.** A button you tap now shows as selected straight away; before, it looked unselected until you tapped something else.
+- **Phone held sideways.** The app now fits a phone held sideways, and the page scrolls to the settings, Form and Key; before, Play and those rows were off the screen.
 
 ## v1.2.0 — 2026-12-24
 

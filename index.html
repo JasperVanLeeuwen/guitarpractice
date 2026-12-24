@@ -32,12 +32,11 @@
     --tea:          #b89466;
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden}
   body{
     font-family:'Cormorant Garamond', Georgia, serif;
     color:var(--ink);
     background:#3a2c1a;
-    height:100dvh;
+    min-height:100dvh;               /* a minimum: the page scrolls where it doesn't fit */
     display:flex;
     flex-direction:column;
     -webkit-font-smoothing:antialiased;
@@ -45,7 +44,7 @@
   }
 
   .desk{
-    flex:1;
+    flex:1 0 auto;
     display:flex;
     flex-direction:column;
     padding:14px;
@@ -56,7 +55,7 @@
 
   /* the journal page itself */
   .page{
-    flex:1;
+    flex:1 0 auto;
     background:var(--paper);
     background-image:
       /* foxing/age spots */
@@ -364,6 +363,9 @@
   .piano-note:not(:empty){padding-top:4px}
   .piano-note.failed{color:var(--stamp)}
 
+  /* holds PLAY: no box of its own here; on phones, a bar pinned to the bottom of the screen */
+  .play-bar{display:contents}
+
   /* big stamp PLAY button */
   .play-stamp{
     margin-top:auto;
@@ -462,18 +464,13 @@
 
   /* ── Phone (single column) ────────────────── */
   @media (max-width: 720px){
-    html,body{overflow:auto}
-    body{height:auto;min-height:100dvh}
-    .desk{flex:none;min-height:100dvh;padding:8px;padding-bottom:max(8px, env(safe-area-inset-bottom))}
-    .page{flex:none;padding:20px 18px 18px;gap:16px}
+    .desk{padding:8px}
+    .page{padding:14px 18px 18px;gap:14px}
     .page::before, .page::after{display:none}
-    .masthead{grid-template-columns:1fr;gap:4px;text-align:center;padding-bottom:8px}
-    .masthead .left, .masthead .right{text-align:center}
-    .masthead .right{font-size:14px}
-    .stamp{position:relative;top:auto;right:auto;display:inline-block;align-self:center;margin-top:6px;transform:rotate(-5deg)}
+    .masthead{grid-template-columns:1fr;padding-bottom:6px}
     .body{grid-template-columns:1fr;gap:18px}
     .chord-name{font-size:clamp(96px, 30vw, 180px);text-align:center;align-self:center}
-    .chord-row{flex-direction:column;align-items:center;align-self:center}
+    .chord-row{flex-direction:column;align-items:center;align-self:center;row-gap:16px}
     .next-chord{flex-direction:row;align-items:baseline;gap:10px;padding-bottom:0}
     .next-name{font-size:clamp(30px, 9vw, 48px)}
     .meta-row{justify-content:center;flex-wrap:wrap}
@@ -493,14 +490,6 @@
     .tempo-marker .reading{font-size:34px}
     .toggle-stack{gap:6px}
     .piano-note{margin-top:-6px}
-    .play-stamp{
-      grid-column:1 / -1;
-      margin-top:6px;
-      padding:14px;
-      font-size:16px;
-      transform:rotate(-1deg);
-    }
-    .play-stamp.running{transform:rotate(.5deg)}
     .footer{grid-template-columns:1fr;gap:10px}
     .chooser .row{align-items:flex-start}
     .roll-btn{align-self:start;justify-self:start}
@@ -509,7 +498,7 @@
   /* ── Small phones ─────────────────────────── */
   @media (max-width: 420px){
     .desk{padding:6px}
-    .page{padding:16px 14px 14px}
+    .page{padding:12px 14px 14px}
     .masthead .title{font-size:15px;letter-spacing:.14em}
     .chord-name{font-size:clamp(80px, 26vw, 140px)}
     .next-name{font-size:clamp(28px, 9vw, 40px)}
@@ -521,6 +510,55 @@
     .margin{grid-template-columns:1fr;gap:14px}
     .tempo-card{grid-row:auto;align-items:center}
     .tempo-card h3, .tempo-card .tempo-bpm-input{align-self:center}
+  }
+
+  /* ── Touch: controls big enough for a finger ── */
+  @media (pointer:coarse){
+    .toggle-line .opts button, .ink-chip, .ink-chip.key, .roll-btn, .play-stamp{min-width:48px;min-height:48px}
+    .toggle-line .opts button{font-size:12px;letter-spacing:.06em}
+    .toggle-line .opts, .chooser .row{gap:8px}
+    .ink-chip{font-size:16px}
+    .roll-btn{font-size:12px;padding:6px 14px}
+    .tempo-bpm-input{min-height:48px;font-size:16px}
+    .page::after{display:none}      /* the page curl would cover Roll the dice */
+  }
+  @media (pointer:coarse) and (min-width:721px){
+    .body{grid-template-columns:1fr 250px}
+  }
+
+  /* ── Phone held sideways: chord left, settings right, sized by the screen's height ── */
+  @media (pointer:coarse) and (max-height:500px){
+    .desk{padding:6px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left))}
+    .page{padding:8px 18px 14px;gap:10px}
+    .page::before{display:none}
+    .masthead{grid-template-columns:1fr;padding-bottom:4px}
+    .masthead .title{font-size:14px}
+    .body{grid-template-columns:1fr 250px;gap:18px}
+    .display{justify-content:flex-start;align-items:flex-start}
+    .meta-row{margin-bottom:2px;justify-content:flex-start}
+    .chord-row{flex-direction:row;flex-wrap:nowrap;align-items:flex-end;align-self:flex-start;column-gap:18px}
+    .chord-name, .chord-name.roman{font-size:clamp(56px, 27vh, 120px);text-align:left;white-space:nowrap}
+    .next-chord{flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:.2em}
+    .next-name{font-size:clamp(28px, 12vh, 48px);white-space:nowrap}
+    .margin{border-left:1px dashed var(--ink-faded);border-top:0;padding:0 0 0 18px;display:flex;gap:10px}
+    .tempo-dial{width:96px;height:96px}
+    .tempo-marker .reading{font-size:28px}
+  }
+
+  /* ── Any phone: Play pinned to the bottom, title only, pulse above the written-out bars ── */
+  @media (max-width:720px), (pointer:coarse) and (max-height:500px){
+    html{--bar:calc(68px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--bar)}
+    .desk{padding-bottom:calc(var(--bar) + 8px)}
+    .masthead .left, .masthead .right, .masthead .title small, .stamp, .doodle{display:none}
+    .progression-staff{order:1}
+    .play-bar{
+      display:block;position:fixed;left:0;right:0;bottom:0;z-index:1;
+      height:var(--bar);
+      padding:8px max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+      background:var(--paper);border-top:1.5px solid var(--ink-soft);
+      box-shadow:0 -4px 12px rgba(0,0,0,.25);
+    }
+    .play-stamp, .play-stamp.running{display:block;width:100%;height:50px;margin:0;padding:0;font-size:16px;transform:none}
   }
 
   /* Hover styles only for a real pointer. A touch screen keeps :hover on the last button tapped,
@@ -644,7 +682,7 @@
             </div>
           </div>
 
-          <button class="play-stamp" id="rb-play">PLAY</button>
+          <div class="play-bar"><button class="play-stamp" id="rb-play">PLAY</button></div>
         </aside>
       </div>
 

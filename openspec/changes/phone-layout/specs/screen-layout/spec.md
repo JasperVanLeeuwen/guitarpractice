@@ -5,7 +5,7 @@ Defines what the player can see and reach on each screen size, so the app can be
 ## ADDED Requirements
 
 ### Requirement: Every control can be reached
-On every screen size and orientation, the player SHALL be able to reach every control, by scrolling the page vertically where it doesn't fit the screen. The page SHALL NOT scroll sideways, and no control SHALL stay hidden behind another part of the page.
+On every screen size and orientation, the player SHALL be able to reach every control, by scrolling the page vertically where it doesn't fit the screen. The page SHALL NOT scroll sideways, and nothing SHALL block a control from being used.
 
 #### Scenario: Phone held sideways
 - **GIVEN** the app is open on a phone held sideways

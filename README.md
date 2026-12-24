@@ -86,4 +86,4 @@ The expected behaviour of the app is written down as specs in [`openspec/specs/`
 
 - **Timing:** a Web Audio lookahead scheduler (25 ms tick, 100 ms lookahead) places metronome clicks at exact `AudioContext` times; screen updates are timed from the same beat times.
 - **Piano:** [smplr](https://github.com/danigb/smplr)'s `SplendidGrandPiano` (MIT license), loaded from the jsDelivr CDN on first use. The import URL in `engine.js` pins it to an exact version.
-- **Responsive:** works from phone to desktop, using `100dvh` and `env(safe-area-inset-*)` for notched phones.
+- **Responsive:** works from phone to desktop. On a phone, upright or sideways, Play / Stop is pinned to the bottom of the screen with the chord, the next chord and the pulse above it; settings, Form and Key are a scroll away. On touchscreens every control is at least 48 px. Uses `100dvh` and `env(safe-area-inset-*)` for notched phones.

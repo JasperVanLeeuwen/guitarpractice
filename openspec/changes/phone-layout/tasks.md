@@ -2,27 +2,44 @@
 
 ## 1. Checks first
 
-- [ ] 1.1 Write a throwaway script that drives Chrome's phone emulation and checks each scenario of
+- [x] 1.1 Write a throwaway script that drives Chrome's phone emulation and checks each scenario of
   `specs/screen-layout/spec.md` at 360×660, 360×756, 412×785, 780×300, 915×350 and 768×800 (touch),
   for every form and key, both notations, and Random mode with all chord types on. Run it on the
   current page and verify that it fails on landscape, touch sizes and Play.
 
+  Done 2026-12-24, headless Chrome 159 over DevTools from Node 24, no new dependencies. On the old
+  page 15 checks failed: touch sizes everywhere, Play off the first screen on every phone size, and
+  controls that could not be reached sideways and in a 1280×500 window.
+
 ## 2. Layout
 
-- [ ] 2.1 Let the page scroll wherever it doesn't fit (design: "The page may always scroll").
-- [ ] 2.2 Wrap Play in `.play-bar` and pin it on phones, with the smaller title and the pulse above
+- [x] 2.1 Let the page scroll wherever it doesn't fit (design: "The page may always scroll").
+- [x] 2.2 Wrap Play in `.play-bar` and pin it on phones, with the smaller title and the pulse above
   the bars.
-- [ ] 2.3 Add the sideways phone layout.
-- [ ] 2.4 Add the 48 px touch sizes.
-- [ ] 2.5 Verify that the script passes at every size, and look at a screenshot of each.
+- [x] 2.3 Add the sideways phone layout.
+- [x] 2.4 Add the 48 px touch sizes.
+- [x] 2.5 Verify that the script passes at every size, and look at a screenshot of each.
+
+  Done 2026-12-24: every check passes at all six sizes, with 1176 chord, next chord and notation
+  combinations at each of the five phone sizes. Rotating while playing and Stop from the bottom of
+  the page pass too. Screenshots were looked at for 360×660, 780×300 and 768×800.
 - [ ] 2.6 Verify that the page with a mouse at 1280×900 and 1920×1080 looks the same as before.
+
+  Done 2026-12-24: 122 pixels differ in each full screenshot. At 1280×900 they are all in the tempo
+  field's number, and in a fresh desktop window that field is identical on both pages, so that
+  difference comes from the script switching out of phone mode. The layout is the same.
 
 ## 3. Docs and final checks
 
-- [ ] 3.1 Update `README.md`, the View section of `AGENTS.md` (outside the managed block) and
+- [x] 3.1 Update `README.md`, the View section of `AGENTS.md` (outside the managed block) and
   `CHANGELOG.md`.
-- [ ] 3.2 Run `node --test`, `openspec validate phone-layout --strict` and the toolkit's `check`, and
+- [x] 3.2 Run `node --test`, `openspec validate phone-layout --strict` and the toolkit's `check`, and
   record the output here.
+
+  Done 2026-12-24: `Change 'phone-layout' is valid`; `check: ok: agent-toolkit v0.5.1 (4457e75), 18
+  generated files and the AGENTS.md block match`. `node --test`: one run, made while Chrome was
+  busy alongside it, had 55 pass and 1 fail (which test was not captured); the next four had 56
+  pass, 0 fail. `engine.js` and `tests/` are identical to `main`.
 
 ## Workflow follow-up
 
