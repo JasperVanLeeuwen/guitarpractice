@@ -16,13 +16,24 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Serve the worktree over HTTP and open `index.html` in a browser. Switch the piano on and
+- [x] 2.1 Serve the worktree over HTTP and open `index.html` in a browser. Switch the piano on and
   press Play. Verify each of these:
   - the network request goes to `smplr@1.3.0/+esm`;
   - no `Piano failed to load` warning appears;
   - chords sound and change on the downbeat;
   - Stop silences the chord.
-- [ ] 2.2 Run `openspec validate pin-smplr-version` and verify that it reports the change as valid.
+
+  Done 2026-12-24 with headless Chrome over DevTools, the worktree served by `py -m http.server`
+  on 127.0.0.1. An init script tapped every connection to `destination` into an analyser and
+  counted sample voices; nobody listened, so this checks the signal, not the sound. Results:
+  - `GET https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm` returned 200 with `X-JSD-Version: 1.3.0`,
+    and the samples loaded from `smpldsnds.github.io`.
+  - There were no console messages and no exceptions.
+  - After Play, Dm7 → G7 → Cmaj7 changed about every 5.75 s (2 bars per chord). Four voices started
+    per chord, and the peak level was 0.23–0.29.
+  - At Stop, the chord showed "–" and four voice `stop()` calls were made. The level was 0.009 at
+    100 ms and 0 from 600 ms on.
+- [x] 2.2 Run `openspec validate pin-smplr-version` and verify that it reports the change as valid.
 
 ## Workflow follow-up
 
