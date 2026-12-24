@@ -2,13 +2,13 @@
 
 ## 1. Pin the smplr import
 
-- [ ] 1.1 Add `tests/engine-dependencies.test.mjs`. It asserts that `engine.js` has at least one
+- [x] 1.1 Add `tests/engine-dependencies.test.mjs`. It asserts that `engine.js` has at least one
   `https://cdn.jsdelivr.net/npm/` URL and that every such URL names `<package>@<major>.<minor>.<patch>`.
   Verify by running `node --test` and checking that the new test fails, with a message naming the
   unpinned `smplr/+esm` URL.
-- [ ] 1.2 In `engine.js` `_initPiano()`, change the import to `https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm`.
+- [x] 1.2 In `engine.js` `_initPiano()`, change the import to `https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm`.
   Verify that `node --test` passes in full, including the new test.
-- [ ] 1.3 Update the docs. In `README.md` Technical notes, name smplr 1.3.0, pinned in the import
+- [x] 1.3 Update the docs. In `README.md` Technical notes, name smplr 1.3.0, pinned in the import
   URL, and its license (MIT). In `AGENTS.md` Piano playback (outside the managed block), say the
   import is pinned to an exact version, and that an upgrade changes the URL, re-checks `start()`,
   `stop()` and the stop functions `start()` returns, and checks the piano in a browser. Verify with

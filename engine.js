@@ -281,7 +281,8 @@ export class ChordEngine {
     this.pianoLoading = true;
     this.emit('pianoStatus', { ready: false, loading: true });
     try {
-      const mod = await import('https://cdn.jsdelivr.net/npm/smplr/+esm');
+      // Pinned: upgrade on purpose, re-checking start(), stop() and the stop functions start() returns.
+      const mod = await import('https://cdn.jsdelivr.net/npm/smplr@1.3.0/+esm');
       this.piano = new mod.SplendidGrandPiano(this.audioCtx);
       await this.piano.load;
       this.pianoReady = true;
