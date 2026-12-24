@@ -48,7 +48,13 @@
 - [x] 4.2 Keep a hovered Play inside its bar in a narrow desktop window. Check at 700×800, seen
   failing first.
 - [x] 4.3 Fit long degrees (IVmaj7) on a 320 px wide phone, found by the 320×480 check.
-- [x] 4.4 Rerun every check. Done 2026-12-24: all pass at the eleven touch sizes and three mouse
+- [x] 4.4 Keep the settings on the page whatever chord shows (second review, blocking): on phones
+  480 to 770 px wide held sideways, a wide chord pushed them off. Check every button with every
+  chord showing, including the widest Random pairs, also at 568×320, 640×360, 667×375, 480×480,
+  740×360, 768×500, 844×390 and 721×800. Seen failing first.
+- [x] 4.5 Wrap the written-out bars on phones up to 340 px wide, and keep the widest chord clear of
+  the settings on touch tablets 721 to 767 px wide. Both found by the check of 4.4.
+- [x] 4.6 Rerun every check. Done 2026-12-24: all pass at the nineteen touch sizes and three mouse
   sizes, with the hover check.
 
 ## Workflow follow-up

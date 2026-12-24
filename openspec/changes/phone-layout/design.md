@@ -36,7 +36,10 @@ keep the last controls and focused fields clear of the bar.
   condition keeps a short desktop window looking as it does now. The width condition keeps an upright
   phone in split screen on the upright layout: two columns don't fit there, and cut controls off.
 
-Sideways keeps two columns (chord left, settings right) and sizes the chord by screen height.
+Sideways keeps two columns (chord left, settings right) above 720 px wide. Up to 720 px there is no
+room for both, so the settings go below the chord. The chord is sized by the screen's height and
+width. The chord column is `minmax(0, 1fr)`: a plain `1fr` grows with a wide chord and pushed the
+settings off the page.
 
 ### Pulse above the bars
 
@@ -52,7 +55,7 @@ curl is hidden there, because it covers Roll the dice.
 
 ## Risks / Trade-offs
 
-- In a split-screen window under about 325 px high and 480 px wide, the pulse or next chord can fall
+- In a split-screen window under about 370 px high and 480 px wide, the pulse or next chord can fall
   behind the pinned Play. Everything can still be reached by scrolling.
 - The page gets longer on phones. The pinned Play makes that acceptable.
 - Checked in Chrome's phone emulation only, not on a real phone or in Samsung Internet. The owner

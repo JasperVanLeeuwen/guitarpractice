@@ -468,7 +468,7 @@
     .page{padding:14px 18px 18px;gap:14px}
     .page::before, .page::after{display:none}
     .masthead{grid-template-columns:1fr;padding-bottom:6px}
-    .body{grid-template-columns:1fr;gap:18px}
+    .body{grid-template-columns:minmax(0,1fr);gap:18px}
     .chord-name{font-size:clamp(96px, 30vw, 180px);text-align:center;align-self:center}
     .chord-row{flex-direction:column;align-items:center;align-self:center;row-gap:16px}
     .next-chord{flex-direction:row;align-items:baseline;gap:10px;padding-bottom:0}
@@ -524,7 +524,7 @@
     .page::after{display:none}      /* the page curl would cover Roll the dice */
   }
   @media (pointer:coarse) and (min-width:721px){
-    .body{grid-template-columns:1fr 250px}
+    .body{grid-template-columns:minmax(0,1fr) 250px}   /* minmax: a wide chord can't push the settings off the page */
   }
 
   /* ── Phone held sideways: chord left, settings right, sized by the screen's height.
@@ -535,16 +535,33 @@
     .page::before{display:none}
     .masthead{grid-template-columns:1fr;padding-bottom:4px}
     .masthead .title{font-size:14px}
-    .body{grid-template-columns:1fr 250px;gap:18px}
+    .body{grid-template-columns:minmax(0,1fr) 250px;gap:18px}
     .display{justify-content:flex-start;align-items:flex-start}
     .meta-row{margin-bottom:2px;justify-content:flex-start}
     .chord-row{flex-direction:row;flex-wrap:nowrap;align-items:flex-end;align-self:flex-start;column-gap:18px}
-    .chord-name, .chord-name.roman{font-size:clamp(56px, 27vh, 120px);text-align:left;white-space:nowrap}
+    .chord-name, .chord-name.roman{font-size:clamp(56px, min(27vh, 11vw), 120px);text-align:left;white-space:nowrap}
     .next-chord{flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:.2em}
     .next-name{font-size:clamp(28px, 12vh, 48px);white-space:nowrap}
     .margin{border-left:1px dashed var(--ink-faded);border-top:0;padding:0 0 0 18px;display:flex;gap:10px}
     .tempo-dial{width:96px;height:96px}
     .tempo-marker .reading{font-size:28px}
+  }
+
+  /* Smaller phones held sideways: no room for two columns, so the settings go below the chord */
+  @media (pointer:coarse) and (max-height:500px) and (min-width:480px) and (max-width:720px){
+    .body{grid-template-columns:minmax(0,1fr)}
+    .chord-name, .chord-name.roman{font-size:clamp(56px, min(27vh, 16vw), 120px)}
+    .margin{border-left:0;border-top:1px dashed var(--ink-faded);padding:14px 0 0;align-items:stretch}
+  }
+
+  /* Narrowest phones: four bars don't fit side by side */
+  @media (max-width:340px){
+    .progression-staff{flex-wrap:wrap;row-gap:18px}
+    .staff-bar{flex:1 0 40%}
+  }
+  /* Narrowest touch tablets: the widest chord must stay clear of the settings */
+  @media (pointer:coarse) and (min-width:721px) and (max-width:767px) and (min-height:501px){
+    .chord-name{font-size:16vw}
   }
 
   /* Hover styles only for a real pointer. A touch screen keeps :hover on the last button tapped,
