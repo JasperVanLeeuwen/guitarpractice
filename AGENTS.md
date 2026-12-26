@@ -10,7 +10,7 @@ not edit between its markers.
 - Test: `node --test` from the repo root (Node's built-in runner discovers `tests/*.test.mjs`; no dependencies). The tests cover `engine.js` only; check `index.html` changes in a browser. The `ready` skill runs the commands listed in `.agents/ready.json`; keep that list in step with this line.
 - Agent setup check: `python <toolkit>/agent-toolkit.py check` must exit 0 before every merge. `<toolkit>` is a clone of the release pinned in `.agents/toolkit.json`, outside the repository: `git clone --quiet --depth 1 --branch <ref> https://github.com/JasperVanLeeuwen/agent-toolkit.git <toolkit>`, with `<ref>` from `.agents/toolkit.json`. On Windows, `py` works in place of `python`. `CLAUDE.md` keeps its `@AGENTS.md` import. The generated files (the managed block below, `.agents/toolkit.lock.json` and every file the lock lists) are changed in the toolkit and upgraded with `python <toolkit>/agent-toolkit.py upgrade <ref>`, never by hand. To change what is installed, edit `.agents/toolkit.json` and run `python <toolkit>/agent-toolkit.py install`.
 - Pre-push hook: `.githooks/pre-push` runs the agent setup check before every push and refuses the push when it fails. Turn it on once per clone with `git config core.hooksPath .githooks`, and set `AGENT_TOOLKIT` permanently to the `agent-toolkit.py` of a toolkit clone, where every git client sees it: the shell profile, or on Windows the user environment (in PowerShell: `setx AGENT_TOOLKIT "$env:USERPROFILE\agent-toolkit-<ref>\agent-toolkit.py"`). Without it, the hook refuses the push. `AGENT_TOOLKIT_PYTHON` names the Python 3.11+ to use when it is not `python3`, `python` or `py`. The hook checks the working tree, so commit or undo edits to generated files before pushing. `setx` reaches only programs started after it: restart VS Code, git GUIs and open terminals. `core.hooksPath` is a relative path, so a worktree whose branch predates the hook has no `.githooks/pre-push`, and its pushes are not checked: merge `main` into it first, or run `check` there by hand. The hook runs the toolkit that `.agents/toolkit.json` and `.agents/toolkit.lock.json` name, so look at changes to those files and to `.githooks/` before pushing a branch someone else wrote. After an upgrade, everyone clones the new release and points `AGENT_TOOLKIT` at it: raising the pinned ref alone does not bring in security fixes to the copy that starts.
-- Claude settings: `.claude/settings.json` is a copy of v0.7.0's `adapters/claude/settings-recommended.json` from the toolkit; `check` does not watch it, so paste the pinned release's snippet again on each upgrade. It enables only Superpowers (`superpowers@superpowers-dev`), with its marketplace pinned to commit `522986dabe61efd8bee711a6ffe30df679cf6195` (tag `v7.1.0`), which needs Claude Code 2.1.324 or later. Each person installs it once: trust the folder, so the project entry registers `superpowers-dev`, then run `claude plugin install superpowers@superpowers-dev`. A machine that registered `superpowers-dev` at the tag keeps that registration. To move it to the commit, run `claude plugin marketplace remove superpowers-dev`, which also uninstalls its plugins. Then register it again, by trusting the folder or with `claude plugin marketplace add obra/superpowers#522986dabe61efd8bee711a6ffe30df679cf6195`, and run `claude plugin install superpowers@superpowers-dev`. The toolkit's `adapters/claude/README.md` has the details. Do not paste the toolkit's `adapters/claude/settings.json`: its `team-workflow@agent-toolkit` plugin would load every toolkit skill a second time, next to the generated copies.
+- Claude settings: `.claude/settings.json` is a copy of v0.9.0's `adapters/claude/settings-recommended.json` from the toolkit; `check` does not watch it, so paste the pinned release's snippet again on each upgrade. It enables only Superpowers (`superpowers@superpowers-dev`), with its marketplace pinned to commit `522986dabe61efd8bee711a6ffe30df679cf6195` (tag `v7.1.0`), which needs Claude Code 2.1.324 or later. Each person installs it once: trust the folder, so the project entry registers `superpowers-dev`, then run `claude plugin install superpowers@superpowers-dev`. A machine that registered `superpowers-dev` at the tag keeps that registration. To move it to the commit, run `claude plugin marketplace remove superpowers-dev`, which also uninstalls its plugins. Then register it again, by trusting the folder or with `claude plugin marketplace add obra/superpowers#522986dabe61efd8bee711a6ffe30df679cf6195`, and run `claude plugin install superpowers@superpowers-dev`. The toolkit's `adapters/claude/README.md` has the details. Do not paste the toolkit's `adapters/claude/settings.json`: its `team-workflow@agent-toolkit` plugin would load every toolkit skill a second time, next to the generated copies.
 
 ## Architecture
 
@@ -50,8 +50,8 @@ These are this repository's own rules. Where one differs from the managed block 
 
 - **Worktrees.** Worktrees go in `.claude/worktrees/<name>` inside the repository (ignored in `.gitignore`), created with the agent's own worktree command where it has one. This differs from the Git section's default below, which places them outside the repository folder.
 
-<!-- agent-toolkit:begin ref=v0.7.0 -->
-<!-- Generated by agent-toolkit v0.7.0 from instructions/core.md, instructions/workflow.md, instructions/testing.md, instructions/git.md, instructions/dependencies.md, instructions/architecture-docs.md, instructions/decisions-and-changelog.md, instructions/openspec.md, instructions/superpowers.md. Do not edit between these markers: change the toolkit or .agents/toolkit.json and run install. -->
+<!-- agent-toolkit:begin ref=v0.9.0 -->
+<!-- Generated by agent-toolkit v0.9.0 from instructions/core.md, instructions/workflow.md, instructions/testing.md, instructions/git.md, instructions/dependencies.md, instructions/architecture-docs.md, instructions/decisions-and-changelog.md, instructions/openspec.md, instructions/superpowers.md. Do not edit between these markers: change the toolkit or .agents/toolkit.json and run install. -->
 
 ## Working agreements
 
@@ -184,6 +184,18 @@ This repository plans its changes with OpenSpec. A change lives in `openspec/cha
 
 - Follow the OpenSpec workflow: explore, propose, apply, archive. Work through `tasks.md` in
   order and tick each task when it is done.
+- **An area without a spec is not specified yet.** That does not mean it has no rules: read the
+  code, tests and docs, and ask when the intent is unclear.
+- **Specify what you touch.** When a change affects behaviour that has no spec, its delta specs also
+  record the nearby existing behaviour that must survive, as `ADDED` requirements. `MODIFIED` needs
+  a requirement that is already in `openspec/specs/`.
+- **Do not convert a whole codebase or its documentation into specs** unless the person asks for it.
+  When you do backfill, take one area per change, checked against code and tests. Code shows what
+  the system does, not what was intended: ask about differences and suspected bugs instead of
+  writing them down as requirements.
+- **A rule has one home.** Behaviour goes in specs; decisions, architecture and guides stay in their
+  own documents. When you archive a change that moves a rule into a spec, replace the rule with a
+  link in the document that defined it. Guides for users keep explaining the behaviour.
 - **The OpenSpec skills and marker files belong to OpenSpec.** Skills named `openspec*`, or with
   `author: openspec` in their metadata, and files such as `.agents/skills/.openspec-target` are
   written by the `openspec` command. Never edit them by hand, copy them, move them or delete them.
