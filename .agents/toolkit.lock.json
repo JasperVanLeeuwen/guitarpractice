@@ -14,6 +14,7 @@
     ".agents/skills/c4-architecture/references/common-mistakes.md": "sha256:28cbf7d1ad4a6df4f8c24d008659d29d09174773dff36506c06002646087b463",
     ".agents/skills/ready/SKILL.md": "sha256:15d7249e23c882b8704583d54c1f3f869e41ce929e19f1145e4360ef44d6f1b0",
     ".agents/skills/ready/scripts/ready.py": "sha256:d16077f8cc925c0fd99ffa6126a4d673bb36fd6722596ee18e4b70e1a3588888",
+    ".agents/skills/security-scan/SKILL.md": "sha256:12dc4cce90e70fb6a65e2434aa5404ceb754ea55a2097cee8617dff201757160",
     ".claude/agents/plan-reviewer.md": "sha256:5c56bf0376f770aa44174e9a6752eec9dfcadf2210b47b345c56c1f706a4c861",
     ".claude/agents/reviewer.md": "sha256:a6b736a4bebf8f786f4524f2afbc0adcbc519bfaeb55c46ad475fa2838aff70c",
     ".claude/agents/security-reviewer.md": "sha256:4510a16697792a9578cb6924fd76259d4b8e97e197b0f1ab17297fee834db97d",
@@ -25,7 +26,8 @@
     ".claude/skills/c4-architecture/references/c4-syntax.md": "sha256:3c4e91e23f8252276d5160cd6ce80cc6997b27264bc2a936bbfc7003ab10c5c7",
     ".claude/skills/c4-architecture/references/common-mistakes.md": "sha256:28cbf7d1ad4a6df4f8c24d008659d29d09174773dff36506c06002646087b463",
     ".claude/skills/ready/SKILL.md": "sha256:15d7249e23c882b8704583d54c1f3f869e41ce929e19f1145e4360ef44d6f1b0",
-    ".claude/skills/ready/scripts/ready.py": "sha256:d16077f8cc925c0fd99ffa6126a4d673bb36fd6722596ee18e4b70e1a3588888"
+    ".claude/skills/ready/scripts/ready.py": "sha256:d16077f8cc925c0fd99ffa6126a4d673bb36fd6722596ee18e4b70e1a3588888",
+    ".claude/skills/security-scan/SKILL.md": "sha256:12dc4cce90e70fb6a65e2434aa5404ceb754ea55a2097cee8617dff201757160"
   },
   "generatedBy": "agent-toolkit: do not edit; run install",
   "lockVersion": 1,
@@ -51,7 +53,8 @@
     "skills": [
       "c4-architecture",
       "ready",
-      "bigfoot"
+      "bigfoot",
+      "security-scan"
     ],
     "targets": [
       "agents",
